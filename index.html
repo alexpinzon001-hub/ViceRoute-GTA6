@@ -196,7 +196,7 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
       oscillator.frequency.setValueAtTime(760, now);
       oscillator.frequency.exponentialRampToValueAtTime(390, now + 0.026);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.13, now + 0.004);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
       oscillator.connect(gain).connect(audioContext.destination);
       oscillator.start(now);
