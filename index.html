@@ -140,14 +140,15 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
   content: "● EN VIVO"; display: block; margin-top: 5px; color: #ffc29f;
   font-size: 11px; letter-spacing: .12em;
 }
+.radio-leonida iframe[hidden] { display: none !important; }
 .radio-leonida iframe { display: block; width: 100%; height: 255px; margin-top: 16px; border: 0; border-radius: 12px; }
 .radio-leonida .song-wheel { margin-top: 14px; border: 1px solid #79546f; border-radius: 12px; background: #211725; overflow: hidden; }
 .radio-leonida .song-wheel header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; }
 .radio-leonida .song-wheel h3 { margin: 0; font: 700 16px system-ui,sans-serif; }
 .radio-leonida .song-wheel .song-sound { width: auto; padding: 7px 10px; font-size: 12px; }
-.radio-leonida .song-wheel ol { margin: 0; padding: 0; list-style: none; max-height: 56px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.radio-leonida .song-wheel ol { margin: 0; padding: 0; list-style: none; max-height: 280px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 .radio-leonida .song-wheel li { box-sizing: border-box; min-height: 56px; padding: 9px 12px; border-top: 1px solid #654358; }
-.radio-leonida .song-wheel ol {scroll-snap-type:y mandatory;height:56px;}
+.radio-leonida .song-wheel ol {scroll-snap-type:y proximity;height:280px;}
 .radio-leonida .song-wheel li {height:56px;scroll-snap-align:start;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 .radio-leonida .song-wheel li[aria-pressed="true"] {background:#49304a;}
 .radio-leonida .song-wheel li span { display: block; color: #ffcfba; font-size: 12px; }
@@ -184,9 +185,11 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
   const embedHost = document.createElement("div");
   reproductor.before(embedHost);
   window.onSpotifyIframeApiReady = api => {
-    api.createController(embedHost, {width:"100%",height:352,uri:"spotify:playlist:37i9dQZF1DX6RSJAsEDz7H"}, controller => {
+    api.createController(embedHost, {width:"100%",height:255,uri:"spotify:playlist:37i9dQZF1DX6RSJAsEDz7H"}, controller => {
       spotifyController = controller;
       reproductor.hidden = true;
+      reproductor.style.setProperty("display", "none", "important");
+      reproductor.remove();
       if (pendingUri) controller.loadUri(pendingUri);
     });
   };
