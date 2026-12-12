@@ -147,6 +147,9 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
 .radio-leonida .song-wheel .song-sound { width: auto; padding: 7px 10px; font-size: 12px; }
 .radio-leonida .song-wheel ol { margin: 0; padding: 0; list-style: none; max-height: 56px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 .radio-leonida .song-wheel li { box-sizing: border-box; min-height: 56px; padding: 9px 12px; border-top: 1px solid #654358; }
+.radio-leonida .song-wheel ol {scroll-snap-type:y mandatory;height:56px;}
+.radio-leonida .song-wheel li {height:56px;scroll-snap-align:start;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.radio-leonida .song-wheel li[aria-pressed="true"] {background:#49304a;}
 .radio-leonida .song-wheel li span { display: block; color: #ffcfba; font-size: 12px; }
 .radio-leonida .song-wheel .song-note { margin: 0; padding: 9px 12px; font-size: 12px; font-weight: 400; }
 @media (max-width: 640px) {
@@ -163,7 +166,7 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
 <div class="song-wheel" aria-label="Lista de canciones con sonido al desplazar">
   <header><h3>Canciones · desliza para oír el clic</h3><button class="song-sound" type="button" aria-pressed="true">Sonido: activado</button></header>
   <ol tabindex="0" aria-label="Canciones de la playlist oficial de GTA"></ol>
-  <p class="song-note">Selección de la playlist oficial. La reproducción se controla en Spotify, arriba.</p>
+  <p class="song-note">Toca una canción para cargarla en Spotify. Si no comienza, pulsa Play en el reproductor.</p>
 </div>
 
 <script>
@@ -175,12 +178,33 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
   const wheel = radio.querySelector(".song-wheel ol");
   const soundButton = radio.querySelector(".song-sound");
   const canciones = [["My Only Vice (feat. The Weeknd)","Justice, The Weeknd, Grand Theft Auto VI"],["Flower In A Hurricane","Justice, Tame Impala, SZA"],["Burn This Shit Down","Travis Scott"],["The Night's Coming (feat. Djo)","Justice, Djo"],["Run Away With Me","Carly Rae Jepsen"],["Go Easy","Dua Lipa"],["Blood In Your Eyes","Tove Lo"],["AHH YEA","Playboi Carti"],["Sexy Magic","CA7RIEL & Paco Amoroso, PinkPantheress"],["Starting From Zero (feat. Michael McDonald)","Justice, Michael McDonald"],["Crazy For You","Lana Del Rey"],["Last Thing You Need","Morgan Wallen"],["There Is Only Us","Favored Nations"],["RHYNO","Travis Scott"],["That's It (feat. Future & Metro Boomin)","Yung Lean, Metro Boomin, Future"],["Sensimilla","100 gecs"],["Love Is A Long Road","Tom Petty"],["Inner Light","Elderbrook, Bob Moses"],["Speedboat Sunset","Justice"],["COUNT UP","Gunna"]];
+  const trackIds = [null,"4HCOHRCSQelz2GPX8iTamO","53pabicUMt71nzAQ8kw7uF",null,null,"3SLoSFMLOb9jcMsdgyQnOJ","4h3tY2zV4easaHEAbHVmgj","5tLZfwzwK8KxoBsNwbNFDI","62hqNk13CuFLOpCw1cPMAF","171rxWDjFvjPeFjSHF4WS5","7atOpwxr1aIeRlyGEPNn0C","5qGziX9216V8hKJjGg8RtH",null,"2QrLrUqdSg5njDVEqq5QFp","45TB2WNxWu2X4MmqmCAJnF",null,"7Lz4UwpakliH3CvWrvoOG2","40tPP3K10yMZxwnT65REKj",null,"77er9Mx3nLca8RcfpGrgvv"];
+  const note = radio.querySelector(".song-note");
+  function seleccionar(i) {
+    const [titulo, artista] = canciones[i], id = trackIds[i];
+    if (!id) {
+      window.open("https://open.spotify.com/search/" + encodeURIComponent(titulo + " " + artista), "_blank", "noopener,noreferrer");
+      note.textContent = "Busca la pista en Spotify: " + titulo + " (enlace individual pendiente).";
+      return;
+    }
+    if (activo) activo.setAttribute("aria-pressed", "false");
+    activo = null;
+    wheel.querySelectorAll("li").forEach((li,j)=>li.setAttribute("aria-pressed",String(i===j)));
+    reproductor.title = "Escuchar " + titulo + " en Spotify";
+    reproductor.src = "https://open.spotify.com/embed/track/" + id + "?utm_source=generator&autoplay=1";
+    note.textContent = "Seleccionada: " + titulo + " · pulsa Play si no comienza.";
+  }
   canciones.forEach(([titulo, artista], i) => {
     const item = document.createElement("li");
     item.append(document.createTextNode((i + 1) + ". " + titulo));
     const credit = document.createElement("span");
     credit.textContent = artista;
     item.append(credit);
+    item.tabIndex = 0;
+    item.setAttribute("role","button");
+    item.setAttribute("aria-pressed","false");
+    item.addEventListener("click",()=>seleccionar(i));
+    item.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();seleccionar(i)}});
     wheel.append(item);
   });
   let audioContext, lastRow = 0, soundEnabled = true;
@@ -242,6 +266,8 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
     boton.setAttribute("aria-pressed", "true");
     reproductor.title = "Escuchar " + emisora.nombre + " en Spotify";
     reproductor.src = emisora.enlace;
+    wheel.querySelectorAll("li").forEach(li=>li.setAttribute("aria-pressed","false"));
+    note.textContent = "Toca una canción para cargarla en Spotify.";
     activo = boton;
   }
 
