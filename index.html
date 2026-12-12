@@ -180,18 +180,33 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
   const canciones = [["My Only Vice (feat. The Weeknd)","Justice, The Weeknd, Grand Theft Auto VI"],["Flower In A Hurricane","Justice, Tame Impala, SZA"],["Burn This Shit Down","Travis Scott"],["The Night's Coming (feat. Djo)","Justice, Djo"],["Run Away With Me","Carly Rae Jepsen"],["Go Easy","Dua Lipa"],["Blood In Your Eyes","Tove Lo"],["AHH YEA","Playboi Carti"],["Sexy Magic","CA7RIEL & Paco Amoroso, PinkPantheress"],["Starting From Zero (feat. Michael McDonald)","Justice, Michael McDonald"],["Crazy For You","Lana Del Rey"],["Last Thing You Need","Morgan Wallen"],["There Is Only Us","Favored Nations"],["RHYNO","Travis Scott"],["That's It (feat. Future & Metro Boomin)","Yung Lean, Metro Boomin, Future"],["Sensimilla","100 gecs"],["Love Is A Long Road","Tom Petty"],["Inner Light","Elderbrook, Bob Moses"],["Speedboat Sunset","Justice"],["COUNT UP","Gunna"]];
   const trackIds = [null,"4HCOHRCSQelz2GPX8iTamO","53pabicUMt71nzAQ8kw7uF",null,null,"3SLoSFMLOb9jcMsdgyQnOJ","4h3tY2zV4easaHEAbHVmgj","5tLZfwzwK8KxoBsNwbNFDI","62hqNk13CuFLOpCw1cPMAF","171rxWDjFvjPeFjSHF4WS5","7atOpwxr1aIeRlyGEPNn0C","5qGziX9216V8hKJjGg8RtH",null,"2QrLrUqdSg5njDVEqq5QFp","45TB2WNxWu2X4MmqmCAJnF",null,"7Lz4UwpakliH3CvWrvoOG2","40tPP3K10yMZxwnT65REKj",null,"77er9Mx3nLca8RcfpGrgvv"];
   const note = radio.querySelector(".song-note");
+  let spotifyController = null, pendingUri = null;
+  const embedHost = document.createElement("div");
+  reproductor.before(embedHost);
+  window.onSpotifyIframeApiReady = api => {
+    api.createController(embedHost, {width:"100%",height:352,uri:"spotify:playlist:37i9dQZF1DX6RSJAsEDz7H"}, controller => {
+      spotifyController = controller;
+      reproductor.hidden = true;
+      if (pendingUri) controller.loadUri(pendingUri);
+    });
+  };
+  const spotifyScript = document.createElement("script");
+  spotifyScript.src = "https://open.spotify.com/embed/iframe-api/v1";
+  spotifyScript.async = true;
+  document.head.append(spotifyScript);
   function seleccionar(i) {
     const [titulo, artista] = canciones[i], id = trackIds[i];
     if (!id) {
-      window.open("https://open.spotify.com/search/" + encodeURIComponent(titulo + " " + artista), "_blank", "noopener,noreferrer");
-      note.textContent = "Busca la pista en Spotify: " + titulo + " (enlace individual pendiente).";
+      note.textContent = "Esta canción todavía no tiene un enlace individual confirmado. No se abrirá otra página.";
       return;
     }
     if (activo) activo.setAttribute("aria-pressed", "false");
     activo = null;
     wheel.querySelectorAll("li").forEach((li,j)=>li.setAttribute("aria-pressed",String(i===j)));
     reproductor.title = "Escuchar " + titulo + " en Spotify";
-    reproductor.src = "https://open.spotify.com/embed/track/" + id + "?utm_source=generator&autoplay=1";
+    pendingUri = "spotify:track:" + id;
+    if (spotifyController) { spotifyController.loadUri(pendingUri); spotifyController.play(); }
+    else { reproductor.src = "https://open.spotify.com/embed/track/" + id + "?utm_source=generator&autoplay=1"; }
     note.textContent = "Seleccionada: " + titulo + " · pulsa Play si no comienza.";
   }
   canciones.forEach(([titulo, artista], i) => {
@@ -265,7 +280,9 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
     if (activo) activo.setAttribute("aria-pressed", "false");
     boton.setAttribute("aria-pressed", "true");
     reproductor.title = "Escuchar " + emisora.nombre + " en Spotify";
-    reproductor.src = emisora.enlace;
+    pendingUri = emisora.enlace.replace("https://open.spotify.com/embed/","spotify:").replace("/",":");
+    if (spotifyController) spotifyController.loadUri(pendingUri);
+    else reproductor.src = emisora.enlace;
     wheel.querySelectorAll("li").forEach(li=>li.setAttribute("aria-pressed","false"));
     note.textContent = "Toca una canción para cargarla en Spotify.";
     activo = boton;
