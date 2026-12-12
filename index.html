@@ -141,8 +141,8 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
   font-size: 11px; letter-spacing: .12em;
 }
 .radio-leonida iframe[hidden] { display: none !important; }
-.radio-leonida iframe { display: block; width: 100%; height: 255px; margin-top: 16px; border: 0; border-radius: 12px; }
-.radio-leonida .song-wheel { margin-top: 14px; border: 1px solid #79546f; border-radius: 12px; background: #211725; overflow: hidden; }
+.radio-leonida iframe { display: block; width: 100%; height: 232px; margin-top: 12px; border: 0; border-radius: 12px; }
+.radio-leonida .song-wheel { margin-top: 4px; border: 1px solid #79546f; border-radius: 12px; background: #211725; overflow: hidden; }
 .radio-leonida .song-wheel header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; }
 .radio-leonida .song-wheel h3 { margin: 0; font: 700 16px system-ui,sans-serif; }
 .radio-leonida .song-wheel .song-sound { width: auto; padding: 7px 10px; font-size: 12px; }
@@ -185,7 +185,7 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
   const embedHost = document.createElement("div");
   reproductor.before(embedHost);
   window.onSpotifyIframeApiReady = api => {
-    api.createController(embedHost, {width:"100%",height:255,uri:"spotify:playlist:37i9dQZF1DX6RSJAsEDz7H"}, controller => {
+    api.createController(embedHost, {width:"100%",height:232,uri:"spotify:playlist:37i9dQZF1DX6RSJAsEDz7H"}, controller => {
       spotifyController = controller;
       reproductor.hidden = true;
       reproductor.style.setProperty("display", "none", "important");
