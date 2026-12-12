@@ -141,6 +141,14 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
   font-size: 11px; letter-spacing: .12em;
 }
 .radio-leonida iframe { display: block; width: 100%; height: 352px; margin-top: 16px; border: 0; border-radius: 12px; }
+.radio-leonida .song-wheel { margin-top: 14px; border: 1px solid #79546f; border-radius: 12px; background: #211725; overflow: hidden; }
+.radio-leonida .song-wheel header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; }
+.radio-leonida .song-wheel h3 { margin: 0; font: 700 16px system-ui,sans-serif; }
+.radio-leonida .song-wheel .song-sound { width: auto; padding: 7px 10px; font-size: 12px; }
+.radio-leonida .song-wheel ol { margin: 0; padding: 0; list-style: none; max-height: 224px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.radio-leonida .song-wheel li { box-sizing: border-box; min-height: 56px; padding: 9px 12px; border-top: 1px solid #654358; }
+.radio-leonida .song-wheel li span { display: block; color: #ffcfba; font-size: 12px; }
+.radio-leonida .song-wheel .song-note { margin: 0; padding: 9px 12px; font-size: 12px; font-weight: 400; }
 @media (max-width: 640px) {
   .radio-leonida .rl-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
@@ -152,12 +160,70 @@ html,body{height:auto;min-height:100%;} .community,.progress,.legacy{max-width:1
 <div class="rl-grid" role="group" aria-label="Seleccionar emisora"></div>
 <iframe height="352" width="100%" loading="lazy" title="Reproductor de Spotify"
   allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+<div class="song-wheel" aria-label="Lista de canciones con sonido al desplazar">
+  <header><h3>Canciones · desliza para oír el clic</h3><button class="song-sound" type="button" aria-pressed="true">Sonido: activado</button></header>
+  <ol tabindex="0" aria-label="Canciones de la playlist oficial de GTA"></ol>
+  <p class="song-note">Selección de la playlist oficial. La reproducción se controla en Spotify, arriba.</p>
+</div>
 
 <script>
 (() => {
   const radio = document.currentScript.closest(".radio-leonida");
   const panel = radio.querySelector(".rl-grid");
   const reproductor = radio.querySelector("iframe");
+
+  const wheel = radio.querySelector(".song-wheel ol");
+  const soundButton = radio.querySelector(".song-sound");
+  const canciones = [["My Only Vice (feat. The Weeknd)","Justice, The Weeknd, Grand Theft Auto VI"],["Flower In A Hurricane","Justice, Tame Impala, SZA"],["Burn This Shit Down","Travis Scott"],["The Night's Coming (feat. Djo)","Justice, Djo"],["Run Away With Me","Carly Rae Jepsen"],["Go Easy","Dua Lipa"],["Blood In Your Eyes","Tove Lo"],["AHH YEA","Playboi Carti"],["Sexy Magic","CA7RIEL & Paco Amoroso, PinkPantheress"],["Starting From Zero (feat. Michael McDonald)","Justice, Michael McDonald"],["Crazy For You","Lana Del Rey"],["Last Thing You Need","Morgan Wallen"],["There Is Only Us","Favored Nations"],["RHYNO","Travis Scott"],["That's It (feat. Future & Metro Boomin)","Yung Lean, Metro Boomin, Future"],["Sensimilla","100 gecs"],["Love Is A Long Road","Tom Petty"],["Inner Light","Elderbrook, Bob Moses"],["Speedboat Sunset","Justice"],["COUNT UP","Gunna"]];
+  canciones.forEach(([titulo, artista], i) => {
+    const item = document.createElement("li");
+    item.append(document.createTextNode((i + 1) + ". " + titulo));
+    const credit = document.createElement("span");
+    credit.textContent = artista;
+    item.append(credit);
+    wheel.append(item);
+  });
+  let audioContext, lastRow = 0, soundEnabled = true;
+  function clac() {
+    if (!soundEnabled) return;
+    try {
+      audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === "suspended") audioContext.resume();
+      const now = audioContext.currentTime;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = "triangle";
+      oscillator.frequency.setValueAtTime(760, now);
+      oscillator.frequency.exponentialRampToValueAtTime(390, now + 0.026);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.036);
+    } catch (_) {}
+  }
+  wheel.addEventListener("pointerdown", () => {
+    if (soundEnabled) {
+      try {
+        audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+        audioContext.resume();
+      } catch (_) {}
+    }
+  }, { passive: true });
+  wheel.addEventListener("scroll", () => {
+    const row = Math.floor((wheel.scrollTop + 28) / 56);
+    if (row !== lastRow) {
+      clac();
+      lastRow = row;
+    }
+  }, { passive: true });
+  soundButton.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundButton.setAttribute("aria-pressed", String(soundEnabled));
+    soundButton.textContent = soundEnabled ? "Sonido: activado" : "Sonido: apagado";
+  });
+
 
   // Añade aquí tus emisoras. La primera se carga al abrir la página.
   const emisoras = [
