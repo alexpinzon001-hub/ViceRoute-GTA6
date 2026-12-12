@@ -9,6 +9,7 @@
 </style>
 </head>
 <body><main>
+<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><select id="language" aria-label="Language / Idioma"><option value="es">🇪🇸 Español</option><option value="en">🇺🇸 English</option></select></div>
 <a href="index.html">← Volver a ViceRoute</a>
 <h1>Cartas de GTA</h1>
 <p class="muted">Registra por nombre las cartas que ya encontraste y sigue tu avance por colección. Tu registro se guarda en este navegador.</p>
@@ -22,7 +23,8 @@
 const sets=[["Los Santos Corkers",24],["Vice City Flamingos",24],["Liberty City Swingers",24],["Vice City Narcos",24],["Los Santos Panic",24],["Liberty City Penetrators",24],["Vice City Manatees",24],["Los Santos Pounders",24],["Liberty City Wrath",24],["Vice City Club de Fútbol",30],["Backyard Wrestling",12],["America's Next Top Hooker",25],["Jack of Hearts Dancers",36],["Delights Dancers",19],["NINE1NINE Dancers",36],["Right Wing: America's Hero",37],["ED Comics Universe",37],["The Legends of Ratface",36]];
 const key="viceRouteCardsV1";let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}");if(!saved||typeof saved!=="object"||Array.isArray(saved))saved={}}catch(e){saved={}}
 const $=id=>document.getElementById(id);const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase();
-function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){alert("No se pudo guardar el registro en este navegador.")}}
+let lang="es";try{lang=localStorage.getItem("viceRouteLanguage")==="en"?"en":"es"}catch(e){} const dictionary={"Cartas de GTA — ViceRoute":"GTA Cards — ViceRoute","← Volver a ViceRoute":"← Back to ViceRoute","Cartas de GTA":"GTA Cards","Registra por nombre las cartas que ya encontraste y sigue tu avance por colección. Tu registro se guarda en este navegador.":"Record the cards you have found by name and track your progress by collection. Your progress is saved in this browser.","Consultar lista y ubicaciones en Tracker.gg ↗":"View card list and locations on Tracker.gg ↗","Buscar colección o carta registrada":"Search collections or saved cards","Filtrar colecciones":"Filter collections","Todas las colecciones":"All collections","Con cartas registradas":"Started collections","Completas":"Completed","Referencia: ":"Reference: "," (484 cartas en 18 colecciones, consulta del 11/12/2026). El registro de ViceRoute es independiente del progreso que marques en Tracker.gg y de tus trofeos.":" (484 cards in 18 collections, checked December 11, 2026). ViceRoute progress is independent of Tracker.gg and your trophies.","No se pudo guardar el registro en este navegador.":"Could not save progress in this browser."," encontradas":" found","Mis cartas · añadir y revisar":"My cards · add and review","Nombre y variante de la carta":"Card name and variant","Nombre de la carta de ":"Card name in ","Añadir":"Add","Esta colección ya alcanzó ":"This collection already has "," cartas.":" cards.","Esta carta ya está registrada en esta colección.":"This card is already saved in this collection.","Quitar":"Remove","Quitar ":"Remove "," / 484 cartas encontradas":" / 484 cards found"," / 18 colecciones completas":" / 18 collections completed"};const t=s=>lang==="en"?(dictionary[s]||s):s;const staticNodes=[];const walker=document.createTreeWalker(document.querySelector("main"),NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;if(dictionary[n.nodeValue])staticNodes.push([n,n.nodeValue]);}const attrs=[];document.querySelectorAll("main [placeholder],main [aria-label]").forEach(n=>["placeholder","aria-label"].forEach(a=>{const v=n.getAttribute(a);if(dictionary[v])attrs.push([n,a,v])}));function applyLanguage(){document.documentElement.lang=lang;document.title=t("Cartas de GTA — ViceRoute");staticNodes.forEach(([n,v])=>n.nodeValue=t(v));attrs.forEach(([n,a,v])=>n.setAttribute(a,t(v)));$("language").value=lang;render();}$("language").addEventListener("change",()=>{lang=$("language").value;try{localStorage.setItem("viceRouteLanguage",lang)}catch(e){}applyLanguage()});
+function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){alert(t("No se pudo guardar el registro en este navegador."))}}
 function render(){
 const q=norm($("search").value),filter=$("filter").value;let total=0,complete=0;const container=$("sets");container.replaceChildren();
 sets.forEach(([name,max],index)=>{
@@ -30,17 +32,17 @@ const cards=Array.isArray(saved[index])?saved[index].filter(x=>typeof x==="strin
 if(filter==="started"&&!cards.length||filter==="complete"&&cards.length<max||q&&!norm(name).includes(q)&&!cards.some(c=>norm(c).includes(q)))return;
 const box=document.createElement("section");box.className="set";
 const title=document.createElement("h2");title.textContent=name;
-const meta=document.createElement("p");meta.className="meta";meta.textContent=cards.length+" / "+max+" encontradas";
+const meta=document.createElement("p");meta.className="meta";meta.textContent=cards.length+" / "+max+t(" encontradas");
 const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=Math.min(100,cards.length/max*100)+"%";bar.append(fill);
-const details=document.createElement("details");details.open=!!cards.length||!!q;const summary=document.createElement("summary");summary.textContent="Mis cartas · añadir y revisar";details.append(summary);
-const form=document.createElement("form");form.className="add";const input=document.createElement("input");input.required=true;input.maxLength=100;input.placeholder="Nombre y variante de la carta";input.setAttribute("aria-label","Nombre de la carta de "+name);
-const add=document.createElement("button");add.type="submit";add.textContent="Añadir";form.append(input,add);
-form.onsubmit=e=>{e.preventDefault();const value=input.value.trim().replace(/\s+/g," ");if(!value)return;if(cards.length>=max){alert("Esta colección ya alcanzó "+max+" cartas.");return}if(cards.some(c=>norm(c)===norm(value))){alert("Esta carta ya está registrada en esta colección.");return}saved[index]=[...cards,value];persist();render()};
+const details=document.createElement("details");details.open=!!cards.length||!!q;const summary=document.createElement("summary");summary.textContent=t("Mis cartas · añadir y revisar");details.append(summary);
+const form=document.createElement("form");form.className="add";const input=document.createElement("input");input.required=true;input.maxLength=100;input.placeholder=t("Nombre y variante de la carta");input.setAttribute("aria-label",t("Nombre de la carta de ")+name);
+const add=document.createElement("button");add.type="submit";add.textContent=t("Añadir");form.append(input,add);
+form.onsubmit=e=>{e.preventDefault();const value=input.value.trim().replace(/\s+/g," ");if(!value)return;if(cards.length>=max){alert(t("Esta colección ya alcanzó ")+max+t(" cartas."));return}if(cards.some(c=>norm(c)===norm(value))){alert(t("Esta carta ya está registrada en esta colección."));return}saved[index]=[...cards,value];persist();render()};
 details.append(form);
-const list=document.createElement("ul");list.className="cards";cards.forEach((card,pos)=>{const li=document.createElement("li"),label=document.createElement("span"),del=document.createElement("button");label.textContent="✓ "+card;del.type="button";del.textContent="Quitar";del.setAttribute("aria-label","Quitar "+card);del.onclick=()=>{saved[index]=cards.filter((_,i)=>i!==pos);persist();render()};li.append(label,del);list.append(li)});details.append(list);box.append(title,meta,bar,details);container.append(box)
+const list=document.createElement("ul");list.className="cards";cards.forEach((card,pos)=>{const li=document.createElement("li"),label=document.createElement("span"),del=document.createElement("button");label.textContent="✓ "+card;del.type="button";del.textContent=t("Quitar");del.setAttribute("aria-label",t("Quitar ")+card);del.onclick=()=>{saved[index]=cards.filter((_,i)=>i!==pos);persist();render()};li.append(label,del);list.append(li)});details.append(list);box.append(title,meta,bar,details);container.append(box)
 });
-$("total").textContent=total+" / 484 cartas encontradas";$("totalbar").style.width=total/484*100+"%";$("setsdone").textContent=complete+" / 18 colecciones completas";
+$("total").textContent=total+t(" / 484 cartas encontradas");$("totalbar").style.width=total/484*100+"%";$("setsdone").textContent=complete+t(" / 18 colecciones completas");
 }
-$("search").addEventListener("input",render);$("filter").addEventListener("change",render);render();
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);applyLanguage();
 })();
 </script></body></html>
