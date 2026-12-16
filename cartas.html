@@ -65,6 +65,7 @@ function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){
 
 const cardPreview=document.createElement("dialog");cardPreview.className="card-preview";cardPreview.setAttribute("aria-labelledby","card-preview-title");document.body.append(cardPreview);
 const capriPreviews = {
+  "Kalisha - Gold": {"gameEn":"A special gold card featuring Kalisha, winner of America's Next Top Hooker 2013.","gameEs":"Una carta dorada especial de Kalisha, ganadora de America’s Next Top Hooker en 2013.","gameSource":"https://six.mics.dev/extras/trading-cards"},
   "Ulysses Whitlock - Bronze": { es:"Entra al almacén entre Nola y Oscar’s Seafood, en Beacon Cir. La carta está en el costado del tablero de corcho.",en:"On Beacon Cir, enter the storeroom between Nola and Oscar’s Seafood and check the edge of the corkboard.",stats:"AVG .312 · HR 459 · RBI 1652 · SB 176",esDetail:"Carta 44 · Posición: C (receptor)",enDetail:"Card 44 · Position: C (catcher)" },
   "Dylan Ezequiel Mack Jr. - Silver": { es:"En Azalea St, busca en el mueble del televisor dentro de la casa en fumigación.",en:"On Azalea St, check the TV stand inside the house under fumigation." },
   "Kyle Lewicki - Orange": { es:"Busca la mesa entre This Grace Boutique y Antheia, cerca de West Mariana Ave.",en:"Check the table between This Grace Boutique and Antheia, off West Mariana Ave." },
@@ -78,6 +79,15 @@ function openCapriCard(name,variant,collection,src,details){
   const info=document.createElement("p");info.textContent=collection+((lang==="en"?details.enDetail:details.esDetail)?" · "+(lang==="en"?details.enDetail:details.esDetail):"");
   cardPreview.append(close,title,art,info);
   if(details.stats){const stats=document.createElement("p");stats.style.color="#ffc24a";stats.textContent=details.stats;cardPreview.append(stats)}
+  if(details.gameEn){
+    const label=document.createElement("strong"), quote=document.createElement("blockquote"), source=document.createElement("a");
+    label.textContent=lang==="en"?"In-game description":"Descripción del juego (traducción)";
+    quote.style.cssText="margin:8px 0 12px;padding-left:12px;border-left:2px solid #ff66ad";
+    quote.textContent=lang==="en"?details.gameEn:details.gameEs;
+    if(lang!=="en"){quote.title=details.gameEn;}
+    source.href=details.gameSource;source.target="_blank";source.rel="noopener noreferrer";source.textContent=lang==="en"?"Text source ↗":"Fuente del texto ↗";
+    const group=document.createElement("div");group.style.marginBottom="12px";group.append(label,quote,source);cardPreview.append(group);
+  }
   if(details[lang]){const tip=document.createElement("p");tip.textContent=details[lang];cardPreview.append(tip)}
   const spot=capriCoordinates.find(r=>r.name===name+" - "+variant);
   if(spot){const pin=document.createElement("a");pin.href=spot.url;pin.target="_blank";pin.rel="noopener noreferrer";pin.textContent=spot.area+" · X: "+spot.x+" · Y: "+spot.y+" · "+(lang==="en"?"View on map ↗":"Ver en mapa ↗");cardPreview.append(pin)}
