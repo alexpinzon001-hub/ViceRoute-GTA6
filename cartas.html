@@ -2,13 +2,9 @@
 <html lang="es">
 <head>
 <script>
-const incomingCardImport=(()=>{
-  const prefix="#vr-import=";if(!location.hash.startsWith(prefix))return null;
-  const raw=location.hash.slice(prefix.length);
+if(location.hash.startsWith("#vr-import=")){
   try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}
-  if(raw.length>8000)return null;
-  try{return JSON.parse(decodeURIComponent(raw))}catch(e){return null}
-})();
+}
 </script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NZQGBWKHRG"></script>
@@ -199,47 +195,6 @@ $("total").textContent=total+t(" / 484 cartas encontradas");$("totalbar").style.
 $("area").hidden=$("viewMode").value!=="area";if($("viewMode").value==="area")renderArea();
 }
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);applyLanguage();
-function setupCardImport(payload){
-  if(!Array.isArray(payload)||payload.length<1||payload.length>80||
-    !payload.every(row=>Array.isArray(row)&&row.length===2&&Number.isInteger(row[0])&&row[0]>=0&&row[0]<sets.length&&typeof row[1]==="string"&&row[1].trim().length>0&&row[1].length<=100))return;
-  const aliases={"aimierosa":"aimiepink","aimiemorada":"aimiepurple","amiepink":"aimiepink","amiepurple":"aimiepurple","huesochistosonaranja":"funnybonesorange","flameryaladerecharoja":"flamerrightwingred","flameryaladerechared":"flamerrightwingred","oskarwolffrosa":"oskarwolffdustypink","oskarwolffpink":"oskarwolffdustypink","ratsterazul":"theratsterblue","ratsterblue":"theratsterblue","vacunadorrosa":"vaccerinepink","vacunadorpink":"vaccerinepink","vacunadornaranja":"vaccerineorange","vacunadororange":"vaccerineorange","renatavasquezturquesa":"renatavasquezteal","remyherbertazul":"remyherbertnavyblue","remyherbertblue":"remyherbertnavyblue","presidentebluntblanca":"presidentbluntwhite","presidentebluntwhite":"presidentbluntwhite"};
-  const colors={plata:"silver",oro:"gold",bronce:"bronze",naranja:"orange",rosa:"pink",morada:"purple",morado:"purple",roja:"red",rojo:"red",estandar:"standard",blanca:"white",blanco:"white",granate:"maroon",azulmarino:"navyblue",turquesa:"teal"};
-  function importKey(value){
-    const simplify=x=>norm(x).replace(/[^a-z0-9]/g,"");
-    const direct=simplify(value);
-    if(Object.hasOwn(aliases,direct))return aliases[direct];
-    const bits=value.trim().split(/\s*[-·,]\s*/);
-    if(bits.length>1){const color=simplify(bits.pop());const key=simplify(bits.join(" "))+(Object.hasOwn(colors,color)?colors[color]:color);return Object.hasOwn(aliases,key)?aliases[key]:key}
-    return direct;
-  }
-  const panel=document.createElement("section");panel.className="hero";
-  const note=document.createElement("p");note.textContent=pick("Suma estas cartas sin quitar las que ya marcaste.","Add these cards without removing any you already marked.","Ajoute ces cartes sans retirer celles que tu as déjà cochées.");
-  const button=document.createElement("button");button.type="button";button.textContent=pick("Importar "+payload.length+" cartas","Import "+payload.length+" cards","Importer "+payload.length+" cartes");
-  const status=document.createElement("p");status.setAttribute("role","status");
-  panel.append(note,button,status);$("total").closest(".hero").after(panel);
-  button.addEventListener("click",()=>{
-    let added=0,already=0,skipped=0;
-    try{
-      const fromStorage=JSON.parse(localStorage.getItem(key)||"{}");
-      const current=fromStorage&&typeof fromStorage==="object"&&!Array.isArray(fromStorage)?fromStorage:{};
-      for(const [index,value] of payload){
-        const cards=Array.isArray(current[index])?current[index]:[];
-        const match=importKey(value);
-        if(cards.some(x=>typeof x==="string"&&importKey(x)===match)){already++;continue;}
-        if(cards.length>=sets[index][1]){skipped++;continue;}
-        current[index]=[...cards,value.trim()];
-        added++;
-      }
-      if(added)localStorage.setItem(key,JSON.stringify(current));
-      saved=current;
-      status.textContent=pick(added+" nuevas, "+already+" ya marcadas.",added+" added, "+already+" already marked.",added+" ajoutées, "+already+" déjà cochées.")+(skipped?pick(" Sin espacio en la colección: "," Collection limit reached: "," Limite de la collection atteinte : ")+skipped+".":"");
-      button.disabled=true;
-    }catch(e){status.textContent=pick("No pude guardar las marcas.","Could not save the cards.","Impossible d’enregistrer les cartes.");return}
-    render();
-  });
-}
-if(typeof incomingCardImport!=="undefined")setupCardImport(incomingCardImport);
-
 let cardAudio=null,cardSoundAt=-1e9;function playCardSound(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!cardAudio)cardAudio=new AC();const ctx=cardAudio;if(ctx.state==="suspended"&&ctx.resume){const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}const now=performance.now();if(now-cardSoundAt<40)return;cardSoundAt=now;const dur=0.18,sr=ctx.sampleRate,len=Math.floor(sr*dur),buf=ctx.createBuffer(1,len,sr),data=buf.getChannelData(0);for(let i=0;i<len;i++){const x=i/len,env=Math.min(1,i/(sr*0.003))*Math.pow(1-x,3);data[i]=(Math.random()*2-1)*env}const src=ctx.createBufferSource();src.buffer=buf;const hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=900;const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=2400;bp.Q.value=0.7;const gain=ctx.createGain();gain.gain.value=0.35;src.connect(hp);hp.connect(bp);bp.connect(gain);gain.connect(ctx.destination);src.onended=()=>{try{src.disconnect();hp.disconnect();bp.disconnect();gain.disconnect()}catch(e){}};src.start()}catch(e){}}
 $("sets").addEventListener("click",e=>{const t=e.target;if(t&&t.closest&&t.closest("li")&&t.closest("ul.cards"))playCardSound()});
 })();
