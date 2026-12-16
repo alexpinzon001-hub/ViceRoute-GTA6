@@ -51,6 +51,9 @@ wrap.append(label,info,link);li.append(wrap);list.append(li)});
 const credit=document.createElement("a");credit.href="https://gta6help.com/map/collectible-cards/#set-cards-"+["corkers","flamingos","swingers"][index];credit.textContent="Fuente: GTA6Help";panel.append(list,credit);box.append(panel)
 }
 
+const narcosSavedLocations=[{"name":"Kyle Lewicki - Orange","area":"Capri","x":-6927,"y":171,"url":"https://gta6help.com/map/?place=game%3Acards-narcos-e750536f","photo":"https://gta6direct.com/world/spots/card-vice-city-narcos/11-photo.webp"},{"name":"Dylan Ezequiel Mack Jr. - Silver","area":"Capri","x":-6644,"y":-82,"url":"https://gta6help.com/map/?place=game%3Acards-narcos-6965b3fa","photo":"https://gta6direct.com/world/spots/card-vice-city-narcos/19-photo.webp"},{"name":"Leroy Rook - Silver","area":"Peregrine Bay","x":-1838,"y":-2879,"url":"https://gta6help.com/map/?place=game%3Acards-narcos-fb540433","photo":"https://gta6direct.com/world/spots/card-vice-city-narcos/24-photo.webp"}];
+const savedCardLocationKey = name => norm(name).replace(/[^a-z0-9]/g, "");
+
 function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){alert(t("No se pudo guardar el registro en este navegador."))}}
 
 const cardPreview=document.createElement("dialog");cardPreview.className="card-preview";cardPreview.setAttribute("aria-labelledby","card-preview-title");document.body.append(cardPreview);
@@ -84,7 +87,22 @@ const form=document.createElement("form");form.className="add";const input=docum
 const add=document.createElement("button");add.type="submit";add.textContent=t("Añadir");form.append(input,add);
 form.onsubmit=e=>{e.preventDefault();const value=input.value.trim().replace(/\s+/g," ");if(!value)return;if(cards.length>=max){alert(t("Esta colección ya alcanzó ")+max+t(" cartas."));return}if(cards.some(c=>norm(c)===norm(value))){alert(t("Esta carta ya está registrada en esta colección."));return}saved[index]=[...cards,value];persist();if(typeof gtag==="function")gtag("event","card_found",{collection:sets[index][0]});render()};
 details.append(form);
-const list=document.createElement("ul");list.className="cards";cards.forEach((card,pos)=>{const li=document.createElement("li"),label=document.createElement("span"),del=document.createElement("button");label.textContent="✓ "+card;del.type="button";del.textContent=t("Quitar");del.setAttribute("aria-label",t("Quitar ")+card);del.onclick=()=>{saved[index]=cards.filter((_,i)=>i!==pos);persist();render()};li.append(label,del);list.append(li)});details.append(list);box.append(title,meta,bar,details);if(collectionCoordinates[index])appendCorkersCoordinates(box,q,index);container.append(box)
+const list=document.createElement("ul");list.className="cards";cards.forEach((card,pos)=>{const li=document.createElement("li"),label=document.createElement("span"),del=document.createElement("button");label.textContent="✓ "+card;del.type="button";del.textContent=t("Quitar");del.setAttribute("aria-label",t("Quitar ")+card);del.onclick=()=>{saved[index]=cards.filter((_,i)=>i!==pos);persist();render()};li.append(label,del);if(index===3){
+  const location=narcosSavedLocations.find(row=>savedCardLocationKey(row.name)===savedCardLocationKey(card));
+  if(location){
+    const info=document.createElement("div"),map=document.createElement("a"),wrap=document.createElement("div");
+    info.className="muted";info.style.cssText="color:#ffc24a;margin-top:5px";
+    info.textContent=location.area+" · X: "+location.x+" · Y: "+location.y;
+    map.href=location.url;map.target="_blank";map.rel="noopener noreferrer";
+    map.textContent=lang==="en"?"View on map ↗":"Ver en mapa ↗";
+    const photo=document.createElement("img"), photoLink=document.createElement("a");
+    photo.src=location.photo;photo.alt=(lang==="en"?"In-game photo: ":"Foto del juego: ")+location.name;
+    photo.loading="lazy";photo.decoding="async";
+    photo.style.cssText="display:block;width:min(100%, 176px);aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-top:7px";
+    photoLink.href=location.photo;photoLink.target="_blank";photoLink.rel="noopener noreferrer";photoLink.title="GTA6Direct / PowerPyx";
+    photoLink.append(photo);wrap.style.flex="1";wrap.append(label,info,map,photoLink);li.prepend(wrap);
+  }
+}list.append(li)});details.append(list);box.append(title,meta,bar,details);if(collectionCoordinates[index])appendCorkersCoordinates(box,q,index);container.append(box)
 });
 $("total").textContent=total+t(" / 484 cartas encontradas");$("totalbar").style.width=total/484*100+"%";$("setsdone").textContent=complete+t(" / 18 colecciones completas");
 $("area").hidden=$("viewMode").value!=="area";if($("viewMode").value==="area")renderArea();
