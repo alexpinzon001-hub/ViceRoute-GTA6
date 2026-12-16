@@ -16,6 +16,7 @@
 :root{--bg:#0d0f1a;--panel:#151827;--panel2:#1c2034;--line:#2a2f4a;--text:#e9ecf8;--muted:#9aa1c0;--pink:#ff4fa3;--teal:#2de0c8;--gold:#ffc24a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1100px;margin:auto;padding:18px}a{color:var(--teal)}h1{color:var(--gold);margin-bottom:4px}.muted{color:var(--muted)}.hero,.set{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}.hero{background:linear-gradient(120deg,#382344,#151827,#203c43);border-color:var(--pink)}.bar{height:8px;background:var(--panel2);border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink))}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.toolbar>*{min-height:44px}button,input,select{font:inherit;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 11px}button{cursor:pointer}button:hover{border-color:var(--pink)}input[type=search]{flex:1;min-width:200px}.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.set{margin:0}.set h2{font-size:18px;margin:0}.set .meta{color:var(--muted);font-size:13px;margin:4px 0 12px}.add{display:flex;gap:6px}.add input{min-width:0;flex:1}.add button{white-space:nowrap}.cards{padding:0;list-style:none}.cards li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.cards li span{flex:1}.cards li button{padding:2px 8px}summary{cursor:pointer;font-weight:700}.set details{margin-top:12px}.set details[open] summary{margin-bottom:10px}.cards li img.cardimg{width:64px;height:96px;object-fit:contain;flex:none;border-radius:6px;border:1px solid var(--line)}@media(max-width:600px){main{padding:12px}.hero,.set{padding:15px}}
 dialog.card-preview{width:min(92vw,540px);max-height:88dvh;overflow:auto;border:1px solid #ff4fa3;border-radius:20px;background:#151827;color:#e9ecf8;padding:20px}dialog.card-preview::backdrop{background:rgba(0,0,0,.8)}.card-preview img{display:block;width:auto;max-width:min(100%, 178px);height:auto;max-height:38vh;max-height:38dvh;margin:12px auto;object-fit:contain}.card-preview p{line-height:1.6}.card-preview button{float:right;min-height:44px}.cards .cardimg[role=button]{cursor:zoom-in}</style>
+<style>.video-guide,.video-guide:visited{color:#ff767d}.video-guide:hover,.video-guide:focus-visible{color:#ff9da2}</style>
 </head>
 <body><main>
 <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><select id="language" aria-label="Language / Idioma"><option value="es">🇪🇸 Español</option><option value="en">🇺🇸 English</option></select></div>
@@ -78,7 +79,7 @@ function openCapriCard(name,variant,collection,src,details){
   if(Object.hasOwn(capriVideoGuides,cardKey)){
     const [id,seconds,time]=capriVideoGuides[cardKey];
     const line=document.createElement("p"),video=document.createElement("a");
-    video.href="https://www.youtube.com/watch?v="+id+"&t="+seconds+"s";video.target="_blank";video.rel="noopener noreferrer";
+    video.href="https://www.youtube.com/watch?v="+id+"&t="+seconds+"s";video.target="_blank";video.rel="noopener noreferrer";video.className="video-guide";
     video.textContent=(lang==="en"?"Watch video":"Ver video")+" ("+time+") ↗";
     line.append(video);cardPreview.append(line);
   }
@@ -97,7 +98,7 @@ if(area==="Capri"){const location=capriCoordinates.find(r=>norm(r.name)===norm(v
 const guide=Object.hasOwn(capriVideoGuides,value)?capriVideoGuides[value]:null;
 if(guide){
   const video=document.createElement("a");video.href="https://www.youtube.com/watch?v="+guide[0]+"&t="+guide[1]+"s";
-  video.target="_blank";video.rel="noopener noreferrer";video.style.cssText="display:inline-block;color:#2de0c8;font-size:14px;margin:4px 0 0 12px";
+  video.target="_blank";video.rel="noopener noreferrer";video.className="video-guide";video.style.cssText="display:inline-block;font-size:14px;margin:4px 0 0 12px";
   video.textContent=(lang==="en"?"Watch video":"Ver video")+" ("+guide[2]+") ↗";
   video.setAttribute("aria-label",(lang==="en"?"Watch guide for ":"Ver video de ")+value+" ("+guide[2]+")");
   textBlock.append(video);
