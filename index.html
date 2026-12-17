@@ -7,7 +7,38 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-NZQGBWKHRG');
+  (async function(){
+    const storageKey="viceRouteOwnVisitV1";
+    const prefix="#vr-owner=";
+    const isSetup=location.hash.startsWith(prefix);
+    const token=isSetup?location.hash.slice(prefix.length):"";
+    if(isSetup){try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}}
+    let own=false, enrolled=false, validated=false;
+    try{
+      own=localStorage.getItem(storageKey)==="yes";
+      if(isSetup&&/^[A-Za-z0-9_-]{32}$/.test(token)){
+        const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));
+        const hex=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
+        if(hex==="b0798f5bae9221f0a2d19354649df1da99df6ca8abe50240c6d441e806f70e3e"){
+          validated=true;
+          if(!own){localStorage.setItem(storageKey,"yes");enrolled=true;}
+          own=true;
+        }
+      }
+    }catch(e){}
+    gtag('set','user_properties',{visit_type:own?"propia":"sin_marcar"});
+    gtag('config','G-NZQGBWKHRG',{page_location:location.origin+location.pathname+location.search});
+    if(enrolled)gtag('event','owner_browser_marked');
+    if(isSetup){
+      const show=()=>{
+        const note=document.createElement("div");note.setAttribute("role","status");
+        note.textContent=validated&&own?"Este navegador ya cuenta como visita propia.":validated?"No se pudo guardar la marca en este navegador.":"No se pudo verificar el enlace para identificar este navegador.";
+        note.style.cssText="position:fixed;z-index:500;left:12px;right:12px;bottom:16px;max-width:480px;margin:auto;background:#191c30;border:1px solid #2de0c8;color:#fff;padding:12px;border-radius:10px;font:14px system-ui";
+        document.body.append(note);setTimeout(()=>note.remove(),6200);
+      };
+      if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show,{once:true});else show();
+    }
+  })();
 </script>
 
 <meta charset="UTF-8">
