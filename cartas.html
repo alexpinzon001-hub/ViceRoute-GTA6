@@ -88,7 +88,7 @@ dialog.card-preview{width:min(92vw,540px);max-height:88dvh;overflow:auto;border:
 @keyframes flip-cue-light{0%,100%{color:#ffe3f4;background:#572646;border-color:#ff94c4;box-shadow:0 0 2px #ff4fa333}50%{color:#fff;background:#804361;border-color:#ffd166;box-shadow:0 0 12px #ff77bd88,0 0 0 3px #ff77bd30;text-shadow:0 0 5px #fff6}}
 @keyframes flip-cue-arrow{0%,100%{transform:translateY(1px);color:#ffd166}50%{transform:translateY(-3px);color:#fff1b0}}
 @media(prefers-reduced-motion:reduce){.card-preview .flip-rotor{transition:none}.card-preview .flip-demo[data-seen="false"] .flip-hint,.card-preview .flip-demo[data-seen="false"] .flip-hint::before{animation:none}}
-</style>
+.hero-links{display:flex;flex-wrap:wrap;gap:9px 16px;align-items:center}.hero-links a:first-child{font-weight:750;color:#fff4bc;text-shadow:0 0 12px #ffc24a55}</style>
 <style>.video-guide,.video-guide:visited{color:#ff767d}.video-guide:hover,.video-guide:focus-visible{color:#ff9da2}</style>
 <style>
 .card-search{margin-bottom:8px}
@@ -102,7 +102,7 @@ dialog.card-preview{width:min(92vw,540px);max-height:88dvh;overflow:auto;border:
 <a href="index.html">← Volver a ViceRoute</a>
 <h1>Cartas de GTA</h1>
 <p class="muted">Registra por nombre las cartas que ya encontraste y sigue tu avance por colección. Tu registro se guarda en este navegador.</p>
-<section class="hero"><strong id="total">0 / 484 cartas encontradas</strong><div class="bar" aria-hidden="true"><i id="totalbar"></i></div><p id="setsdone">0 / 18 colecciones completas</p><a href="https://tracker.gg/gta6/collectible-cards" target="_blank" rel="noopener noreferrer">Consultar lista y ubicaciones en Tracker.gg ↗</a></section>
+<section class="hero"><strong id="total">0 / 484 cartas encontradas</strong><div class="bar" aria-hidden="true"><i id="totalbar"></i></div><p id="setsdone">0 / 18 colecciones completas</p><div class="hero-links"><a href="https://gta6help.com/map/" target="_blank" rel="noopener noreferrer">🗺️ Abrir mapa interactivo GTA6Help ↗</a><a href="https://tracker.gg/gta6/collectible-cards" target="_blank" rel="noopener noreferrer">Consultar lista y ubicaciones en Tracker.gg ↗</a></div></section>
 <div class="toolbar card-search"><input id="search" type="search" aria-label="Buscar colección o carta registrada" placeholder="Buscar colección o carta registrada"></div>
 <div class="card-filters"><select id="filter" aria-label="Filtrar colecciones"><option value="all">Todas</option><option value="started">Iniciadas</option><option value="complete">Completas</option></select><select id="viewMode" aria-label="Vista"><option value="area" selected>Por ubicación</option><option value="sets">Por colección</option></select><select id="area" hidden aria-label="Ubicación"><option value="capri">Capri</option></select></div><div id="sets" class="sets"></div>
 <p class="muted">Referencia: <a href="https://tracker.gg/gta6/collectible-cards" target="_blank" rel="noopener noreferrer">Tracker.gg</a> (484 cartas en 18 colecciones, consulta del 11/12/2026). El registro de ViceRoute es independiente del progreso que marques en Tracker.gg y de tus trofeos.</p>
