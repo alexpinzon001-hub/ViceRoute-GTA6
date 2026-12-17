@@ -101,12 +101,13 @@ dialog.card-preview{width:min(92vw,540px);max-height:88dvh;overflow:auto;border:
 .album-cover-grid,.album-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,18px);width:100%}
 .album-cover{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;min-width:0;padding:9px 7px;background:linear-gradient(155deg,#242247,#181b2d);border:1px solid #49466b;border-radius:12px;text-align:center;color:#eee9fa}
 .album-cover:hover,.album-cover:focus-visible{outline:2px solid #ff65a8;outline-offset:1px}
-.album-cover img{display:block;width:min(100%,205px);aspect-ratio:1/2;object-fit:contain;border-radius:6px}.album-cover img[hidden]{display:none}
+.album-art-frame{display:block;position:relative;width:min(98%,180px);aspect-ratio:5/9;margin:0 auto;overflow:hidden;border-radius:6px;background:#13172a}
+.album-art-frame img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:auto}
+.album-art-frame img[hidden]{display:none}
 .album-cover strong{font-size:clamp(13px,3.5vw,16px);line-height:1.2}.album-cover small{font-size:.74rem;color:#ddd4ef}
 .album-card-cell{min-width:0;padding:9px;background:#171b2e;border:1px solid #343652;border-radius:10px}
 .album-card-open{width:100%;display:block;border:0;padding:0;background:none;text-align:center;color:#eef}
-.album-card-open img{display:block;width:min(100%,195px);height:auto;aspect-ratio:1/2;margin:0 auto;object-fit:contain;border-radius:6px}
-.album-card-open strong{display:block;font-size:.91rem;overflow-wrap:anywhere;margin:4px 0}
+.album-card-open strong{display:flex;min-height:2.5em;align-items:center;justify-content:center;font-size:.91rem;line-height:1.22;overflow-wrap:anywhere;text-align:center;margin:6px 0 3px}
 .album-card-cell .muted{font-size:.77rem;margin:5px 0}
 .album-card-map{display:block;color:#55ebd7;font-size:14px;line-height:1.3;margin-top:7px}
 .album-found{display:flex;align-items:center;gap:5px;font-size:.75rem;margin:2px 0}.album-found input{flex:none}
@@ -425,7 +426,8 @@ function renderGroupAlbum(){
       im.alt="";im.loading="lazy";im.decoding="async";im.src=index===14?sharedCardBackImages[14]:"https://gameta.gg/media/collectibles/covers/"+albumSlugs[index]+"-cards.webp";
       im.onerror=()=>{im.hidden=true;};
       label.textContent=sets[index][0];num.textContent=found+" / "+cards.length+" "+pick("identificadas","identified","identifiées");
-      b.append(im,label,num);b.onclick=()=>show(index);grid.append(b);
+      const frame=document.createElement("span");frame.className="album-art-frame";frame.append(im);
+      b.append(frame,label,num);b.onclick=()=>show(index);grid.append(b);
     }
   }else{
     const b=document.createElement("button");b.type="button";b.textContent=pick("← Ver todos los grupos","← All groups","← Tous les groupes");b.onclick=()=>show(-1);nav.prepend(b);
@@ -438,8 +440,12 @@ function renderGroupAlbum(){
       if(filter==="started"&&!checked||filter==="complete"&&!checked)continue;
       const tile=document.createElement("article"),open=document.createElement("button"),im=document.createElement("img"),label=document.createElement("strong"),mark=document.createElement("label"),box=document.createElement("input"),markText=document.createElement("span"),place=document.createElement("p");
       tile.className="album-card-cell";open.type="button";open.className="album-card-open";
-      im.src=row.img;im.alt="";im.loading="lazy";im.decoding="async";im.onerror=()=>{im.hidden=true;};
-      label.textContent=row.name+" · "+row.variant;open.append(im,label);
+      const frame=document.createElement("span");frame.className="album-art-frame";
+      const preferred=cardHdFronts[row.index+":"+row.name+":"+row.variant];
+      im.alt="";im.loading="lazy";im.decoding="async";
+      im.onerror=()=>{if(preferred&&preferred!==row.img&&im.src!==row.img){im.src=row.img;}else im.hidden=true;};
+      im.src=preferred||row.img;frame.append(im);
+      label.textContent=row.name+" · "+row.variant;open.append(frame,label);
       const cardMeta=row.area==="Capri"?(capriPreviews[row.value]||{}):row.area==="Alligator Creek"?(alligatorPreviews[row.value]||{}):row.area==="Alligator Point"?(alligatorPointPreviews[row.value]||{}):{};
       const spot=albumMapSpot(row);
       open.onclick=()=>openCapriCard(row.name,row.variant,sets[index][0],row.img,{...cardMeta,albumSpot:spot},row.area,row.index);
