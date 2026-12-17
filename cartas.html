@@ -68,12 +68,12 @@ dialog.card-preview{width:min(92vw,540px);max-height:88dvh;overflow:auto;border:
 .card-preview .flip-demo img.flip-preserve{object-fit:contain}
 .card-preview .flip-demo[data-zoomed="true"] .flip-button{width:min(305px,100%);width:min(305px,32dvh,100%)}
 .card-preview .flip-demo .flip-static{cursor:default}
-.card-preview .flip-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px 12px;margin-top:12px}
+.card-preview .flip-tools{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;margin-top:10px;text-align:center}
 .card-preview .flip-hint{display:block;color:#fff1fa;font-size:.87rem;font-weight:650;background:#422643;border:1px solid #a35586;border-radius:8px;padding:6px 9px}
-.card-preview .flip-demo[data-seen="false"] .flip-hint{animation:flip-hint-pulse 1.35s ease-in-out 3}
+.card-preview .flip-demo[data-seen="false"] .flip-hint{animation:flip-hint-pulse 1.04s steps(1,end) 4}
 .card-preview .flip-hint[hidden]{display:none}
 .card-preview .flip-zoom{float:none;min-height:44px;padding:6px 12px;line-height:1.2;white-space:nowrap}
-@keyframes flip-hint-pulse{50%{background:#743360;border-color:#ff99cb;box-shadow:0 0 0 3px #ff4fa33b}}
+@keyframes flip-hint-pulse{0%,100%{color:#f3b6d9;text-shadow:none}50%{color:#fff;text-shadow:0 0 4px #ff6bb5,0 0 8px #ff75c2}}
 @media(prefers-reduced-motion:reduce){.card-preview .flip-rotor{transition:none}.card-preview .flip-demo[data-seen="false"] .flip-hint{animation:none}}
 </style>
 <style>.video-guide,.video-guide:visited{color:#ff767d}.video-guide:hover,.video-guide:focus-visible{color:#ff9da2}</style>
