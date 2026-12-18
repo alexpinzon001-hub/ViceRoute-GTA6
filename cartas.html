@@ -117,20 +117,25 @@ dialog.card-preview{width:min(92vw,540px);max-height:88dvh;overflow:auto;border:
 #cardsMap{margin:12px 0 18px;border:1px solid #b74f87;border-radius:16px;overflow:hidden;background:#151827;color:white;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 #cardsMap header,#cardsMap .map-credit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 10px}
 #cardsMap h2{font-size:clamp(.96rem,4vw,1.25rem);margin:0;color:#ffc24a}
-#cardsMap button{min-height:44px;padding:7px 10px;font-size:.9rem}
+#cardsMap .map-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+#cardsMap .map-actions a,#cardsMap button{min-height:44px;padding:7px 10px;font-size:.9rem}
+#cardsMap .map-actions a{display:inline-flex;align-items:center;box-sizing:border-box;border:1px solid #6b7194;border-radius:8px;text-decoration:none}
+#cardsMap [hidden]{display:none!important}
 #cardsMap iframe{display:block;width:100%;height:clamp(280px,45vh,480px);border:0;background:#171e32}
 #cardsMap .map-credit{margin:0;font-size:.8rem}
-#cardsMap[data-expanded],#cardsMap:fullscreen{position:fixed;inset:0;z-index:2000;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overscroll-behavior:contain}
-#cardsMap[data-expanded] iframe,#cardsMap:fullscreen iframe{height:100%;min-height:0}
+#cardsMap[data-expanded]{position:fixed;inset:0;z-index:10000;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;box-sizing:border-box;display:block;background:#2d859f;overscroll-behavior:contain}
+#cardsMap[data-expanded]>header,#cardsMap[data-expanded]>.map-credit{display:none}
+#cardsMap[data-expanded] iframe{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0}
+#cardsMapClose{position:absolute;z-index:1;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0;width:44px;border:1px solid #a1b5cf;border-radius:50%;background:#172540;color:#fff;font-size:1.15rem;line-height:1;box-shadow:0 2px 8px #0005}
 html.cards-map-open,html.cards-map-open body{overflow:hidden;overscroll-behavior:none}
 </style></head>
 <body><main>
 <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-bottom:10px"><select id="language" aria-label="Idioma"><option value="es">🇪🇸 Español</option><option value="en">🇺🇸 English</option><option value="fr">🇫🇷 Français</option></select><div id="authArea" style="position:relative"><button id="authButton" type="button" aria-label="Crear cuenta o iniciar sesión">👤 Cuenta</button><div id="authPanel" hidden style="position:absolute;right:0;top:48px;z-index:50;width:min(320px,calc(100vw - 24px));padding:14px;background:#151827;border:1px solid #ff4fa3;border-radius:12px;box-shadow:0 12px 32px #0009"><strong id="authTitle">Guarda tu avance en la nube</strong><input id="authEmail" type="email" autocomplete="email" placeholder="Correo electrónico" aria-label="Correo electrónico" style="width:100%;margin-top:10px"><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Clave (mínimo 6 caracteres)" aria-label="Clave" style="width:100%;margin-top:7px"><div style="display:flex;gap:7px;margin-top:8px"><button id="signIn" type="button" style="flex:1">Iniciar sesión</button><button id="signUp" type="button" style="flex:1">Crear cuenta</button></div><button id="magicLink" type="button" style="width:100%;margin-top:8px;border-color:#8ba8ff">✉️ Continuar con Gmail</button><p id="authMessage" class="muted" style="font-size:12px;margin:8px 0 0"></p></div></div></div>
 <a href="index.html">← Volver a ViceRoute</a>
 <h1>Cartas de GTA</h1>
-<section id="cardsMap" aria-labelledby="cardsMapTitle"><header><h2 id="cardsMapTitle">Mapa de cartas</h2><button id="cardsMapToggle" type="button" aria-controls="cardsMapFrame" aria-expanded="false">⛶ Pantalla completa</button></header>
+<section id="cardsMap" aria-labelledby="cardsMapTitle"><header><h2 id="cardsMapTitle">Mapa de cartas</h2><div class="map-actions"><button id="cardsMapToggle" type="button" aria-controls="cardsMapFrame" aria-expanded="false">⛶ Pantalla completa</button><a id="cardsMapExternal" href="https://gta6help.com/map/embed/collectible-cards/" target="_blank" rel="noopener noreferrer">Mapa completo ↗</a></div></header>
 <iframe id="cardsMapFrame" src="https://gta6help.com/map/embed/collectible-cards/" title="Mapa interactivo de cartas de GTA 6" allow="fullscreen" allowfullscreen></iframe>
-<p class="map-credit"><a id="cardsMapCredit" href="https://gta6help.com/map/collectible-cards/" target="_blank" rel="noopener noreferrer">Mapa interactivo de GTA6Help ↗</a><a id="cardsMapExternal" href="https://gta6help.com/map/embed/collectible-cards/" target="_blank" rel="noopener noreferrer">Abrir solo el mapa ↗</a></p></section>
+<p class="map-credit"><a id="cardsMapCredit" href="https://gta6help.com/map/collectible-cards/" target="_blank" rel="noopener noreferrer">Mapa interactivo de GTA6Help ↗</a></p><button id="cardsMapClose" type="button" aria-label="Volver a las cartas" title="Volver a las cartas" hidden>✕</button></section>
 <p class="muted">Registra por nombre las cartas que ya encontraste y sigue tu avance por colección. Tu registro se guarda en este navegador.</p>
 <section class="hero"><strong id="total">0 / 484 cartas encontradas</strong><div class="bar" aria-hidden="true"><i id="totalbar"></i></div><p id="setsdone">0 / 18 colecciones completas</p><div class="hero-links"><a href="https://gta6help.com/map/" target="_blank" rel="noopener noreferrer">🗺️ Abrir mapa interactivo GTA6Help ↗</a><a href="https://tracker.gg/gta6/collectible-cards" target="_blank" rel="noopener noreferrer">Consultar lista y ubicaciones en Tracker.gg ↗</a></div></section>
 <div class="toolbar card-search"><input id="search" type="search" aria-label="Buscar colección o carta registrada" placeholder="Buscar colección o carta registrada"></div>
@@ -583,19 +588,20 @@ $("sets").addEventListener("click",e=>{const t=e.target;if(t&&t.closest&&t.close
 </script><script>
 (()=>{
   const $=id=>document.getElementById(id);
-  const panel=$("cardsMap"),toggle=$("cardsMapToggle"),selector=$("language"),frame=$("cardsMapFrame");
+  const panel=$("cardsMap"),toggle=$("cardsMapToggle"),selector=$("language"),frame=$("cardsMapFrame"),closeButton=$("cardsMapClose");
   const labels={
-    es:["Mapa de cartas","Pantalla completa","Cerrar pantalla completa","Mapa interactivo de cartas de GTA 6","Mapa interactivo de GTA6Help","Abrir solo el mapa"],
-    en:["Card map","Full screen","Exit full screen","Interactive GTA 6 card map","Interactive map by GTA6Help","Open map only"],
-    fr:["Carte des objets à collectionner","Plein écran","Quitter le plein écran","Carte interactive des cartes de GTA 6","Carte interactive de GTA6Help","Ouvrir la carte seule"]
+    es:["Mapa de cartas","Pantalla completa","Volver a las cartas","Mapa interactivo de cartas de GTA 6","Mapa interactivo de GTA6Help","Mapa completo"],
+    en:["Card map","Full screen","Back to cards","Interactive GTA 6 card map","Interactive map by GTA6Help","Open full map"],
+    fr:["Carte des objets à collectionner","Plein écran","Retour aux cartes","Carte interactive des cartes de GTA 6","Carte interactive de GTA6Help","Carte complète"]
   };
   let expanded=false,native=false;
-  function paint(){const [title,open,close,description,credit,external]=labels[selector.value]||labels.es;$("cardsMapTitle").textContent=title;toggle.textContent=expanded?"✕ "+close:"⛶ "+open;toggle.setAttribute("aria-expanded",String(expanded));frame.title=description;$("cardsMapCredit").textContent=credit+" ↗";$("cardsMapExternal").textContent=external+" ↗";}
+  function paint(){const [title,open,close,description,credit,external]=labels[selector.value]||labels.es;$("cardsMapTitle").textContent=title;toggle.textContent="⛶ "+open;closeButton.hidden=!expanded;closeButton.setAttribute("aria-label",close);closeButton.title=close;toggle.setAttribute("aria-expanded",String(expanded));frame.title=description;$("cardsMapCredit").textContent=credit+" ↗";$("cardsMapExternal").textContent=external+" ↗";}
   function setExpanded(on){expanded=on;panel.toggleAttribute("data-expanded",on);document.documentElement.classList.toggle("cards-map-open",on);paint();}
-  function collapse(){setExpanded(false);if(document.fullscreenElement===panel&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
-  toggle.addEventListener("click",()=>{if(expanded){collapse();return;}setExpanded(true);if(typeof panel.requestFullscreen==="function"&&document.fullscreenEnabled){try{Promise.resolve(panel.requestFullscreen()).catch(()=>{});}catch(e){}}});
-  document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement===panel){if(!expanded){document.exitFullscreen().catch(()=>{});return;}native=true;}else if(native){native=false;setExpanded(false);}});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&expanded){e.preventDefault();collapse();toggle.focus();}});
+  function collapse(){setExpanded(false);toggle.focus({preventScroll:true});if(document.fullscreenElement===panel&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
+  closeButton.addEventListener("click",collapse);
+  toggle.addEventListener("click",()=>{if(expanded){collapse();return;}setExpanded(true);closeButton.focus({preventScroll:true});if(typeof panel.requestFullscreen==="function"&&document.fullscreenEnabled){try{Promise.resolve(panel.requestFullscreen()).catch(()=>{});}catch(e){}}});
+  document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement===panel){if(!expanded){document.exitFullscreen().catch(()=>{});return;}native=true;}else if(native){native=false;setExpanded(false);toggle.focus({preventScroll:true});}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&expanded){e.preventDefault();collapse();}});
   selector.addEventListener("change",paint);paint();
 })();
 </script></body></html>
