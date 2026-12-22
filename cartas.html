@@ -134,11 +134,17 @@ img[data-duo-maroon-capture]{object-fit:fill!important;clip-path:inset(15.10% 28
 html.cards-map-open,html.cards-map-open body{overflow:hidden;overscroll-behavior:none}
 </style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"><style>
 #cardsMap{grid-template-rows:auto auto minmax(0,1fr) auto}
-#cardsMapFrame{display:block;width:100%;height:clamp(330px,52vh,560px);background:#2b5264;z-index:0;isolation:isolate}
-#cardsMap[data-expanded]{display:grid;grid-template-rows:auto minmax(0,1fr)}
-#cardsMap[data-expanded] #cardsMapFrame{height:100%;min-height:0}
-#cardsMap[data-expanded] .map-tools{padding-top:max(8px,env(safe-area-inset-top,0px));padding-right:max(54px,env(safe-area-inset-right,0px));background:#151827}
-#cardsMapClose{z-index:1001;top:max(8px,env(safe-area-inset-top,0px));bottom:auto}
+#cardsMapFrame{display:block;width:100%;height:clamp(330px,52vh,560px);background:#2d859f;z-index:0;isolation:isolate}
+#cardsMap[data-expanded]{display:block;position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#2d859f;border:0;border-radius:0;box-shadow:none}
+#cardsMap[data-expanded] #cardsMapFrame{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;margin:0;padding:0}
+#cardsMap[data-expanded] .map-tools{display:none;position:absolute;z-index:1000;right:max(10px,env(safe-area-inset-right,0px));top:calc(62px + env(safe-area-inset-top,0px));width:min(360px,calc(100% - 70px));max-height:calc(100% - 90px);overflow:auto;padding:12px;background:#151827f5;border:1px solid #53617d;border-radius:12px;box-shadow:0 3px 14px #0006}
+#cardsMap[data-expanded][data-tools-open] .map-tools{display:grid}
+#cardsMapClose,#cardsMapFilters{position:absolute;z-index:1001;top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;min-height:44px;margin:0;border:1px solid #a1b5cf;border-radius:12px;background:#172540ed;color:#fff;box-shadow:0 2px 8px #0005}
+#cardsMapClose{right:max(10px,env(safe-area-inset-right,0px));width:44px;border-radius:50%}
+#cardsMapFilters{right:calc(62px + env(safe-area-inset-right,0px));white-space:nowrap}
+#cardsMap[data-expanded] .leaflet-top.leaflet-left{top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px)}
+#cardsMap[data-expanded] .leaflet-bottom.leaflet-right{bottom:env(safe-area-inset-bottom,0px)}
+
 #cardsMap .map-tools{padding:8px 10px;background:#151827;display:grid;gap:8px}
 #cardsMap .map-tools-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #cardsMap .map-tools select,#cardsMap .map-tools input[type=search]{min-width:0;flex:1 1 140px;max-width:100%;font-size:.85rem;padding:7px 8px;min-height:40px}
@@ -164,8 +170,8 @@ html.cards-map-open,html.cards-map-open body{overflow:hidden;overscroll-behavior
 <a href="index.html">← Volver a ViceRoute</a>
 <h1>Cartas de GTA</h1>
 <section id="cardsMap" aria-labelledby="cardsMapTitle"><header><h2 id="cardsMapTitle">Mapa de cartas</h2><div class="map-actions"><button id="cardsMapToggle" type="button" aria-controls="cardsMapFrame" aria-expanded="false">⛶ Pantalla completa</button></div></header>
-<div class="map-tools"><div class="map-tools-row"><select id="vrMapGroup" aria-label="Colección en el mapa"><option value="all">Todas las colecciones</option></select><input id="vrMapSearch" type="search" placeholder="Buscar carta o lugar" aria-label="Buscar carta o lugar en el mapa"></div><div class="map-tools-row"><label><input id="vrMapHide" type="checkbox"> <span id="vrMapHideLabel">Ocultar encontradas</span></label><small id="vrMapCount" role="status" aria-live="polite">Cargando ubicaciones…</small></div><small id="vrMapLegend">◆ Pendiente · ✓ Gris: encontrada</small></div><div id="cardsMapFrame" role="region" aria-label="Mapa interactivo de cartas de GTA 6"><div class="map-failure">Cargando mapa…</div></div>
-<p class="map-credit"><a id="cardsMapCredit" href="https://gta6help.com/map/collectible-cards/" target="_blank" rel="noopener noreferrer">Mapa interactivo de GTA6Help ↗</a></p><button id="cardsMapClose" type="button" aria-label="Volver a las cartas" title="Volver a las cartas" hidden>✕</button></section>
+<div class="map-tools" id="cardsMapTools"><div class="map-tools-row"><select id="vrMapGroup" aria-label="Colección en el mapa"><option value="all">Todas las colecciones</option></select><input id="vrMapSearch" type="search" placeholder="Buscar carta o lugar" aria-label="Buscar carta o lugar en el mapa"></div><div class="map-tools-row"><label><input id="vrMapHide" type="checkbox"> <span id="vrMapHideLabel">Ocultar encontradas</span></label><small id="vrMapCount" role="status" aria-live="polite">Cargando ubicaciones…</small></div><small id="vrMapLegend">◆ Pendiente · ✓ Gris: encontrada</small></div><div id="cardsMapFrame" role="region" aria-label="Mapa interactivo de cartas de GTA 6"><div class="map-failure">Cargando mapa…</div></div>
+<button id="cardsMapFilters" type="button" aria-controls="cardsMapTools" aria-expanded="false" aria-label="Filtros del mapa" title="Filtros del mapa" hidden>☰ Filtros</button><p class="map-credit"><a id="cardsMapCredit" href="https://gta6help.com/map/collectible-cards/" target="_blank" rel="noopener noreferrer">Mapa interactivo de GTA6Help ↗</a></p><button id="cardsMapClose" type="button" aria-label="Volver a las cartas" title="Volver a las cartas" hidden>✕</button></section>
 <p class="muted">Registra por nombre las cartas que ya encontraste y sigue tu avance por colección. Tu registro se guarda en este navegador.</p>
 <section class="hero"><strong id="total">0 / 484 cartas encontradas</strong><div class="bar" aria-hidden="true"><i id="totalbar"></i></div><p id="setsdone">0 / 18 colecciones completas</p><div class="hero-links"><a href="https://gta6help.com/map/" target="_blank" rel="noopener noreferrer">🗺️ Abrir mapa interactivo GTA6Help ↗</a><a href="https://tracker.gg/gta6/collectible-cards" target="_blank" rel="noopener noreferrer">Consultar lista y ubicaciones en Tracker.gg ↗</a></div></section>
 <div class="toolbar card-search"><input id="search" type="search" aria-label="Buscar colección o carta registrada" placeholder="Buscar colección o carta registrada"></div>
@@ -690,20 +696,22 @@ $("sets").addEventListener("click",e=>{const t=e.target;if(t&&t.closest&&t.close
 </script><script>
 (()=>{
   const $=id=>document.getElementById(id);
-  const panel=$("cardsMap"),toggle=$("cardsMapToggle"),selector=$("language"),frame=$("cardsMapFrame"),closeButton=$("cardsMapClose");
+  const panel=$("cardsMap"),toggle=$("cardsMapToggle"),selector=$("language"),frame=$("cardsMapFrame"),closeButton=$("cardsMapClose"),filtersButton=$("cardsMapFilters");
   const labels={
-    es:["Mapa de cartas","Pantalla completa","Volver a las cartas","Mapa interactivo de cartas de GTA 6","Fuente: GTA6Help"],
-    en:["Card map","Full screen","Back to cards","Interactive GTA 6 card map","Data: GTA6Help"],
-    fr:["Carte des objets à collectionner","Plein écran","Retour aux cartes","Carte interactive des cartes de GTA 6","Données : GTA6Help"]
+    es:["Mapa de cartas","Pantalla completa","Volver a las cartas","Mapa interactivo de cartas de GTA 6","Fuente: GTA6Help","Filtros"],
+    en:["Card map","Full screen","Back to cards","Interactive GTA 6 card map","Data: GTA6Help","Filters"],
+    fr:["Carte des objets à collectionner","Plein écran","Retour aux cartes","Carte interactive des cartes de GTA 6","Données : GTA6Help","Filtres"]
   };
-  let expanded=false,native=false;
-  function paint(){const [title,open,close,description,credit]=labels[selector.value]||labels.es;$("cardsMapTitle").textContent=title;toggle.textContent="⛶ "+open;closeButton.hidden=!expanded;closeButton.setAttribute("aria-label",close);closeButton.title=close;toggle.setAttribute("aria-expanded",String(expanded));frame.title=description;$("cardsMapCredit").textContent=credit+" ↗";}
-  function setExpanded(on){expanded=on;panel.toggleAttribute("data-expanded",on);document.documentElement.classList.toggle("cards-map-open",on);paint();}
+  let expanded=false,native=false,toolsOpen=false;
+  function paint(){const [title,open,close,description,credit,filters]=labels[selector.value]||labels.es;$("cardsMapTitle").textContent=title;toggle.textContent="⛶ "+open;closeButton.hidden=!expanded;closeButton.setAttribute("aria-label",close);closeButton.title=close;toggle.setAttribute("aria-expanded",String(expanded));frame.title=description;$("cardsMapCredit").textContent=credit+" ↗";filtersButton.hidden=!expanded;filtersButton.textContent="☰ "+filters;filtersButton.title=filters;filtersButton.setAttribute("aria-label",filters);filtersButton.setAttribute("aria-expanded",String(toolsOpen));}
+  function setTools(on){toolsOpen=!!on&&expanded;panel.toggleAttribute("data-tools-open",toolsOpen);paint();}
+  function setExpanded(on){expanded=on;panel.toggleAttribute("data-expanded",on);document.documentElement.classList.toggle("cards-map-open",on);setTools(false);window.dispatchEvent(new CustomEvent("viceroute:mapfullscreen",{detail:{expanded:on}}));}
+  filtersButton.addEventListener("click",()=>setTools(!toolsOpen));
   function collapse(){setExpanded(false);toggle.focus({preventScroll:true});if(document.fullscreenElement===panel&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
   closeButton.addEventListener("click",collapse);
   toggle.addEventListener("click",()=>{if(expanded){collapse();return;}setExpanded(true);closeButton.focus({preventScroll:true});if(typeof panel.requestFullscreen==="function"&&document.fullscreenEnabled){try{Promise.resolve(panel.requestFullscreen()).catch(()=>{});}catch(e){}}});
   document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement===panel){if(!expanded){document.exitFullscreen().catch(()=>{});return;}native=true;}else if(native){native=false;setExpanded(false);toggle.focus({preventScroll:true});}});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&expanded){e.preventDefault();collapse();}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&expanded){e.preventDefault();if(toolsOpen){setTools(false);filtersButton.focus({preventScroll:true});}else collapse();}});
   selector.addEventListener("change",paint);paint();
 })();
-</script><script src="cards-map.js?v=20261222"></script></body></html>
+</script><script src="cards-map.js?v=20261222-fullbleed"></script></body></html>
