@@ -74,8 +74,19 @@ async function start(){
   const world=L.latLngBounds([[-16384,-16384],[16384,16384]]);
   L.tileLayer("https://gta6help.com/images/map/tiles/day/{z}/{z},{x},{y}.jpg",{minZoom:-2,minNativeZoom:0,maxNativeZoom:5,maxZoom:7,noWrap:true,bounds:world,attribution:'<a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a> · <a href="https://map.gtadb.org/" target="_blank" rel="noopener">GTADB</a> · <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a>'}).addTo(map);
   map.fitBounds([[-8200,-10400],[10400,3200]],{padding:[8,8]});
-  if("ResizeObserver" in window)new ResizeObserver(()=>map.invalidateSize({pan:false})).observe(frame);
-  else window.addEventListener("resize",()=>map.invalidateSize({pan:false}));
+  if("ResizeObserver" in window)new ResizeObserver(()=>map.invalidateSize({pan:true,animate:false})).observe(frame);
+  else window.addEventListener("resize",()=>map.invalidateSize({pan:true,animate:false}));
+  window.addEventListener("viceroute:mapfullscreen",ev=>{
+    const center=map.getCenter(),zoom=map.getZoom(),expanded=!!ev.detail?.expanded;
+    requestAnimationFrame(()=>{
+      map.invalidateSize({pan:true,animate:false});
+      if(expanded&&group.value==="all"&&!search.value.trim()&&zoom<=0){
+        const overview=[[-8200,-10400],[10400,3200]];
+        map.fitBounds(overview,{padding:[14,14],animate:false});
+        if(map.getZoom()<0.5)map.setZoom(0.5,{animate:false});
+      }else map.setView(center,zoom,{animate:false});
+    });
+  });
   const results=await Promise.all(api.groups.map(async g=>{
     try{
       const response=await fetch("https://gta6help.com/map/data/"+g.slug+".json",{signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(15000):undefined});
