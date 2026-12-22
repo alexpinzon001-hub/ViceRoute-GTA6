@@ -151,6 +151,7 @@ html.cards-map-open,html.cards-map-open body{overflow:hidden;overscroll-behavior
 #cardsMap .map-tools label{display:flex;align-items:center;gap:6px;font-size:.82rem;cursor:pointer}
 #cardsMap .map-tools input[type=checkbox]{width:19px;height:19px;accent-color:#46d7c5;flex:none}
 #cardsMap .map-tools small{font-size:.76rem;color:#c7d0e3}
+#cardsMap .leaflet-tile{width:257px!important;height:257px!important;max-width:none!important;max-height:none!important}
 #cardsMap .vr-card-pin{display:grid;place-items:center;background:#292b40;border:2px solid #ffcf63;border-radius:7px;color:#ffcf63;font-size:15px;font-weight:900;box-shadow:0 1px 3px #0009;line-height:1}
 #cardsMap .vr-card-pin.is-found{background:#666b73;color:white;border-color:#c8cbd0;opacity:.86}
 #cardsMap .leaflet-popup-content-wrapper,#cardsMap .leaflet-popup-tip{background:#151827;color:#fff}
@@ -714,4 +715,4 @@ $("sets").addEventListener("click",e=>{const t=e.target;if(t&&t.closest&&t.close
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&expanded){e.preventDefault();if(toolsOpen){setTools(false);filtersButton.focus({preventScroll:true});}else collapse();}});
   selector.addEventListener("change",paint);paint();
 })();
-</script><script src="cards-map.js?v=20261222-fullbleed"></script></body></html>
+</script><script src="cards-map.js?v=20261222-tile-order"></script></body></html>
