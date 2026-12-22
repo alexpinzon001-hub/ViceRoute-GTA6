@@ -70,7 +70,7 @@ async function start(){
   if(!window.L){frame.querySelector(".map-failure").textContent=tr("No se pudo cargar el mapa. Recarga esta página.","Map could not load. Reload this page.","La carte n’a pas pu charger. Actualisez.");loading=false;status.textContent=tr("Mapa no disponible","Map unavailable","Carte indisponible");return;}
   frame.replaceChildren();
   const crs=L.extend({},L.CRS.Simple,{transformation:new L.Transformation(1/32,512,-1/32,512)});
-  map=L.map(frame,{crs,minZoom:-2,maxZoom:7,zoomSnap:0.5,zoomDelta:1,zoomControl:true,attributionControl:true,maxBounds:[[-16384,-16384],[16384,16384]],maxBoundsViscosity:0.9});
+  map=L.map(frame,{crs,minZoom:-2,maxZoom:7,zoomSnap:1,zoomDelta:1,zoomControl:true,attributionControl:true,maxBounds:[[-16384,-16384],[16384,16384]],maxBoundsViscosity:0.9});
   const world=L.latLngBounds([[-16384,-16384],[16384,16384]]);
   // The provider names tiles zoom,row,column (y before x), not XYZ.
   L.tileLayer("https://gta6help.com/images/map/tiles/day/{z}/{z},{y},{x}.jpg",{minZoom:-2,minNativeZoom:0,maxNativeZoom:5,maxZoom:7,noWrap:true,bounds:world,attribution:'<a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a> · <a href="https://map.gtadb.org/" target="_blank" rel="noopener">GTADB</a> · <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a>'}).addTo(map);
@@ -79,14 +79,14 @@ async function start(){
   else window.addEventListener("resize",()=>map.invalidateSize({pan:true,animate:false}));
   window.addEventListener("viceroute:mapfullscreen",ev=>{
     const center=map.getCenter(),zoom=map.getZoom(),expanded=!!ev.detail?.expanded;
-    requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
       map.invalidateSize({pan:true,animate:false});
       if(expanded&&group.value==="all"&&!search.value.trim()&&zoom<=0){
         const overview=[[-8200,-10400],[10400,3200]];
         map.fitBounds(overview,{padding:[14,14],animate:false});
-        if(map.getZoom()<0.5)map.setZoom(0.5,{animate:false});
+
       }else map.setView(center,zoom,{animate:false});
-    });
+    }));
   });
   const results=await Promise.all(api.groups.map(async g=>{
     try{
