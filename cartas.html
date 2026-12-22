@@ -107,6 +107,7 @@ dialog.card-preview{width:min(92vw,540px);max-height:88dvh;overflow:auto;border:
 .album-art-frame img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:auto}
 .album-art-frame img[hidden]{display:none}
 /* Present the card area of its linked original in-game screenshot. */
+dialog.card-preview:has(img[data-duo-maroon-capture]){overflow-x:hidden}
 img[data-duo-maroon-capture]{object-fit:fill!important;clip-path:inset(15.10% 28.4% 18.35% 46.75%);transform-origin:0 0;transform:translate(-187%,-22.65%) scale(4,1.5026);}
 
 .album-cover strong{font-size:clamp(13px,3.5vw,16px);line-height:1.2}.album-cover small{font-size:.74rem;color:#ddd4ef}
