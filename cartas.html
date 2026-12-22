@@ -115,6 +115,8 @@ img[data-duo-maroon-capture]{object-fit:fill!important;clip-path:inset(15.10% 28
 .album-card-cell:not(.is-found) .album-art-frame img,.cards li.card-progress-row:not(.is-found) img.cardimg{filter:grayscale(1)}
 .album-card-cell.is-found .album-art-frame img,.cards li.card-progress-row.is-found img.cardimg{filter:none}
 .album-card-cell.is-found{border-color:#788b60}
+[data-progress-entry][hidden],.album-cover[data-progress-cover][hidden],#album-no-results[hidden],#album-results[hidden]{display:none!important}
+.album-card-cell .album-art-frame img,.cards li.card-progress-row img.cardimg{transition:none;animation:none}
 .album-found input,.card-progress-row input[type=checkbox]{accent-color:#249de8}
 .album-card-open{width:100%;display:block;border:0;padding:0;background:none;text-align:center;color:#eef}
 .album-card-open strong{display:flex;min-height:2.5em;align-items:center;justify-content:center;font-size:.91rem;line-height:1.22;overflow-wrap:anywhere;text-align:center;margin:6px 0 3px}
@@ -212,7 +214,7 @@ const savedCardLocationKey = name => norm(name).replace(/[^a-z0-9]/g, "");
 
 function mergeProgress(a,b){const out={};for(const source of [a,b])Object.entries(source||{}).forEach(([index,cards])=>{const list=Array.isArray(cards)?cards:[],current=out[index]||[];out[index]=[...current,...list.filter(card=>typeof card==="string"&&!current.some(old=>norm(old)===norm(card)))];});return out}
 async function syncToCloud(){if(!currentUser)return;const {error}=await supabaseClient.from("card_progress").upsert({user_id:currentUser.id,progress:saved,updated_at:new Date().toISOString()});if(error)console.warn("No se pudo sincronizar",error.message)}
-async function syncFromCloud(){if(!currentUser)return;const {data,error}=await supabaseClient.from("card_progress").select("progress").eq("user_id",currentUser.id).maybeSingle();if(error){console.warn("No se pudo cargar",error.message);return}saved=mergeProgress(data&&data.progress,saved);try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}await syncToCloud();render()}
+async function syncFromCloud(){if(!currentUser)return;const {data,error}=await supabaseClient.from("card_progress").select("progress").eq("user_id",currentUser.id).maybeSingle();if(error){console.warn("No se pudo cargar",error.message);return}saved=mergeProgress(data&&data.progress,saved);try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}refreshProgressUI();await syncToCloud()}
 function authMessage(text){$("authMessage").textContent=text}
 function setAuthUI(){const panel=$("authPanel"),button=$("authButton");if(currentUser){button.textContent="👤 "+currentUser.email;panel.hidden=true;$("authTitle").textContent="Sesión iniciada";$("signIn").textContent="Cerrar sesión";$("signUp").hidden=true}else{button.textContent="👤 Cuenta";$("authTitle").textContent="Guarda tu avance en la nube";$("signIn").textContent="Iniciar sesión";$("signUp").hidden=false}}
 async function applySession(session){currentUser=session&&session.user||null;setAuthUI();if(currentUser)await syncFromCloud()}
@@ -471,9 +473,9 @@ for(const [area,name,variant,x,y,id,seconds] of [["Bobcat Key","Silver Age Betra
   (extendedAreaSpots[area]??={})[value]={area,x,y,url:"https://gta6help.com/map/?place=game%3Acards-ratface-"+id};
   cardVideoGuides[17][value]=["PZ1JXZRbODo",seconds];
 }
-const areaSelect=$("area");areaSelect.replaceChildren();for(const [name,count] of Object.entries(areaCounts).sort((a,b)=>a[0].localeCompare(b[0]))){const option=document.createElement("option");option.value=name;option.textContent=name+" ("+count+")";areaSelect.append(option)}areaSelect.value="Capri";areaSelect.addEventListener("change",render);function renderArea(){const area=areaSelect.value, rows=areaCards[area]||[];const container=$("sets");container.replaceChildren();const section=document.createElement("section");section.className="set";const heading=document.createElement("h2");heading.textContent=area;section.append(heading);const q=norm($("search").value);let found=0;const list=document.createElement("ul");list.className="cards";rows.forEach(([index,name,variant,imageFront],rowIndex)=>{const value=name+" - "+variant;const group=cardAlbumGroup(index,name),row=resolveMapCard(group,value,area);const checked=albumIsFound(row,group);if(checked)found++;if(q&&!norm(value+" "+sets[index][0]).includes(q))return;if($("filter").value==="started"&&!checked||$("filter").value==="complete"&&!checked)return;const li=document.createElement("li"),c=document.createElement("input"),label=document.createElement("label");c.type="checkbox";c.checked=checked;c.id="area-card-"+rowIndex;label.htmlFor=c.id;label.textContent=value+" · "+sets[index][0];li.className="card-progress-row"+(checked?" is-found":"");c.onchange=()=>setCardFound(group,row,c.checked);li.append(c);if(imageFront||cardHdFronts[index+":"+name+":"+variant]){const img=document.createElement("img");img.alt=name+" - "+variant;img.loading="lazy";img.className="cardimg";const preview=(area==="Buckskin"||Object.hasOwn(extendedAreaSpots,area))?{}:area==="Alligator Point"?(alligatorPointPreviews[value]||{}):area==="Leonida Keys"?{}:area==="Alligator Creek"?(alligatorPreviews[value]||{}):area==="Capri"?(Object.hasOwn(capriPreviews,value)?capriPreviews[value]:{}):{};if(preview){const open=()=>openCapriCard(name,variant,sets[index][0],imageFront,preview,area,index,shownCardFront(img));img.tabIndex=0;img.setAttribute("role","button");img.setAttribute("aria-label",(pick("Ampliar carta: ","Enlarge card: ","Agrandir la carte : "))+value);img.onclick=e=>{e.stopPropagation();open()};img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}}}li.append(img);setCardFront(img,index,name,variant,imageFront,()=>{const note=document.createElement("span");note.className="muted";note.textContent=pick("Imagen no disponible","Image unavailable","Image indisponible");img.replaceWith(note)})}const textBlock=document.createElement("div");textBlock.style.minWidth="0";textBlock.style.flex="1";textBlock.append(label);
+const areaSelect=$("area");areaSelect.replaceChildren();for(const [name,count] of Object.entries(areaCounts).sort((a,b)=>a[0].localeCompare(b[0]))){const option=document.createElement("option");option.value=name;option.textContent=name+" ("+count+")";areaSelect.append(option)}areaSelect.value="Capri";areaSelect.addEventListener("change",render);function renderArea(){const area=areaSelect.value, rows=areaCards[area]||[];const container=$("sets");container.replaceChildren();const section=document.createElement("section");section.className="set";const heading=document.createElement("h2");heading.textContent=area;section.append(heading);const q=norm($("search").value);let found=0;const list=document.createElement("ul");list.className="cards";rows.forEach(([index,name,variant,imageFront],rowIndex)=>{const value=name+" - "+variant;const group=cardAlbumGroup(index,name),row=resolveMapCard(group,value,area);const checked=albumIsFound(row,group);if(checked)found++;if(q&&!norm(value+" "+sets[index][0]).includes(q))return;const li=document.createElement("li"),c=document.createElement("input"),label=document.createElement("label");c.type="checkbox";c.checked=checked;c.id="area-card-"+rowIndex;label.htmlFor=c.id;label.textContent=value+" · "+sets[index][0];li.className="card-progress-row"+(checked?" is-found":"");bindProgressEntry(li,group,row,c);c.onchange=()=>setCardFound(group,row,c.checked);li.append(c);if(imageFront||cardHdFronts[index+":"+name+":"+variant]){const img=document.createElement("img");img.alt=name+" - "+variant;img.loading="lazy";img.className="cardimg";const preview=(area==="Buckskin"||Object.hasOwn(extendedAreaSpots,area))?{}:area==="Alligator Point"?(alligatorPointPreviews[value]||{}):area==="Leonida Keys"?{}:area==="Alligator Creek"?(alligatorPreviews[value]||{}):area==="Capri"?(Object.hasOwn(capriPreviews,value)?capriPreviews[value]:{}):{};if(preview){const open=()=>openCapriCard(name,variant,sets[index][0],imageFront,preview,area,index,shownCardFront(img));img.tabIndex=0;img.setAttribute("role","button");img.setAttribute("aria-label",(pick("Ampliar carta: ","Enlarge card: ","Agrandir la carte : "))+value);img.onclick=e=>{e.stopPropagation();open()};img.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}}}li.append(img);setCardFront(img,index,name,variant,imageFront,()=>{const note=document.createElement("span");note.className="muted";note.textContent=pick("Imagen no disponible","Image unavailable","Image indisponible");img.replaceWith(note)})}const textBlock=document.createElement("div");textBlock.style.minWidth="0";textBlock.style.flex="1";textBlock.append(label);
 const location=albumMapSpot({area,index,value});if(location){const info=document.createElement("div");info.style.cssText="color:#ffc24a;font-size:14px;margin-top:5px";info.textContent=cardSpotText(location);const map=document.createElement("a");map.href=location.url;map.target="_blank";map.rel="noopener noreferrer";map.style.cssText="display:inline-block;color:#2de0c8;font-size:14px;margin-top:4px";map.textContent=pick("Ver en mapa ↗","View on map ↗","Voir sur la carte ↗");bindInternalCardMap(map,group,row);textBlock.append(info,map);
-}const videoRow=document.createElement("div");appendCardVideo(videoRow,index,value);textBlock.append(videoRow);li.append(textBlock);list.append(li)});const count=document.createElement("p");count.textContent=found+" / "+rows.length+(pick(" cartas identificadas encontradas"," listed cards found"," cartes répertoriées trouvées"));section.append(count,list);if(rows.length<areaCounts[area]){const pending=document.createElement("p");pending.className="muted";pending.textContent=pick("La guía registra "+areaCounts[area]+" ubicaciones. Las cartas restantes aún no se han importado.","Guide reports "+areaCounts[area]+" locations. Remaining cards are not yet imported.","Le guide recense "+areaCounts[area]+" emplacements. Les cartes restantes ne sont pas encore importées.");section.append(pending);}const source=document.createElement("a");source.href="https://www.gtasixmap.com/guides/collectible-cards";source.textContent=pick("Guía de ubicaciones · listado provisional","Location guide · provisional list","Guide des emplacements · liste provisoire");section.append(source);container.append(section);}
+}const videoRow=document.createElement("div");appendCardVideo(videoRow,index,value);textBlock.append(videoRow);li.append(textBlock);list.append(li)});const count=document.createElement("p");count.id="area-progress-count";count.textContent=found+" / "+rows.length+(pick(" cartas identificadas encontradas"," listed cards found"," cartes répertoriées trouvées"));section.append(count,list);if(rows.length<areaCounts[area]){const pending=document.createElement("p");pending.className="muted";pending.textContent=pick("La guía registra "+areaCounts[area]+" ubicaciones. Las cartas restantes aún no se han importado.","Guide reports "+areaCounts[area]+" locations. Remaining cards are not yet imported.","Le guide recense "+areaCounts[area]+" emplacements. Les cartes restantes ne sont pas encore importées.");section.append(pending);}const source=document.createElement("a");source.href="https://www.gtasixmap.com/guides/collectible-cards";source.textContent=pick("Guía de ubicaciones · listado provisional","Location guide · provisional list","Guide des emplacements · liste provisoire");section.append(source);container.append(section);}
 const albumSlugs=["los-santos-corkers","vice-city-flamingos","liberty-city-swingers","vice-city-narcos","los-santos-panic","liberty-city-penetrators","vice-city-manatees","los-santos-pounders","liberty-city-wrath","vice-city-club-de-futbol","backyard-wrestling","americas-next-top-hooker","jack-of-hearts-dancers","delights-dancers","nine1nine-dancers","right-wing-americas-hero","ed-comics-universe","the-legends-of-ratface"];
 const albumOrder=[1,3,6,9,2,5,8,0,4,7,10,11,13,12,14,17,15,16];
 const albumGroups=sets.map(()=>new Map());
@@ -524,7 +526,7 @@ function setCardFound(group,row,found){
     saved[row.index]=[...cards,row.value];
     if(typeof gtag==="function")gtag("event","card_found",{collection:sets[group][0]});
   }
-  persist();render();return albumIsFound(row,group);
+  persist();refreshProgressUI();return albumIsFound(row,group);
 }
 function bindInternalCardMap(link,group,row){
   link.addEventListener("click",e=>{
@@ -544,7 +546,50 @@ const mapProgress={
 };
 window.ViceRouteMapProgress=mapProgress;
 
-window.addEventListener("storage",e=>{if(e.key!==key)return;try{const incoming=JSON.parse(e.newValue||"{}");if(incoming&&typeof incoming==="object"&&!Array.isArray(incoming)){saved=incoming;render();}}catch(err){}});
+window.addEventListener("storage",e=>{if(e.key!==key)return;try{const incoming=JSON.parse(e.newValue||"{}");if(incoming&&typeof incoming==="object"&&!Array.isArray(incoming)){saved=incoming;refreshProgressUI();}}catch(err){}});
+// Progress changes must not recreate or reload existing card images.
+const progressEntries=new WeakMap();
+function bindProgressEntry(node,group,row,checkbox){
+  node.setAttribute("data-progress-entry","");
+  progressEntries.set(node,{group,row,checkbox});
+}
+function refreshProgressUI(){
+  const filter=$("filter").value,view=$("viewMode").value;
+  let total=0,complete=0;
+  for(const [index,[,max]] of sets.entries()){
+    const count=Array.isArray(saved[index])?saved[index].filter(x=>typeof x==="string").length:0;
+    total+=count;if(count>=max)complete++;
+  }
+  $("total").textContent=total+t(" / 484 cartas encontradas");
+  $("totalbar").style.width=total/484*100+"%";
+  $("setsdone").textContent=complete+t(" / 18 colecciones completas");
+  for(const node of $("sets").querySelectorAll("[data-progress-entry]")){
+    const entry=progressEntries.get(node);if(!entry)continue;
+    const found=albumIsFound(entry.row,entry.group);
+    if(entry.checkbox.checked!==found)entry.checkbox.checked=found;
+    if(node.classList.contains("is-found")!==found)node.classList.toggle("is-found",found);
+    const hidden=filter!=="all"&&!found;if(node.hidden!==hidden)node.hidden=hidden;
+  }
+  const areaCount=$("area-progress-count");
+  if(view==="area"&&areaCount){
+    const area=areaSelect.value,rows=areaCards[area]||[];
+    const found=rows.filter(([index,name,variant])=>{const group=cardAlbumGroup(index,name);return albumIsFound(resolveMapCard(group,name+" - "+variant,area),group)}).length;
+    areaCount.textContent=found+" / "+rows.length+pick(" cartas identificadas encontradas"," listed cards found"," cartes répertoriées trouvées");
+  }
+  const albumCount=$("album-progress-count");
+  if(view==="groups"&&albumCount&&activeAlbum>=0){
+    const cards=[...albumGroups[activeAlbum].values()],found=cards.filter(row=>albumIsFound(row,activeAlbum)).length;
+    albumCount.textContent=found+" / "+cards.length+" "+pick("cartas identificadas encontradas","listed cards found","cartes répertoriées trouvées");
+  }
+  for(const cover of $("sets").querySelectorAll("[data-progress-cover]")){
+    const index=Number(cover.dataset.progressCover),cards=[...albumGroups[index].values()],found=cards.filter(row=>albumIsFound(row,index)).length;
+    cover.querySelector("small").textContent=found+" / "+cards.length+" "+pick("identificadas","identified","identifiées");
+    cover.hidden=filter==="started"&&!found||filter==="complete"&&found<sets[index][1];
+  }
+  const results=$("album-results"),empty=$("album-no-results");
+  if(results&&empty){const visible=[...results.children].some(node=>!node.hidden);results.hidden=!visible;empty.hidden=visible;}
+  window.dispatchEvent(new Event("viceroute:progresschange"));
+}
 function renderGroupAlbum(){
   const container=$("sets"),q=norm($("search").value),filter=$("filter").value;
   const album=document.createElement("section");album.className="set";album.id="group-album";
@@ -556,10 +601,9 @@ function renderGroupAlbum(){
     grid.className="album-cover-grid";
     for(const index of albumOrder){
       const cards=[...albumGroups[index].values()],found=cards.filter(c=>albumIsFound(c,index)).length;
-      if(filter==="started"&&!found||filter==="complete"&&found<sets[index][1])continue;
       if(q&&!norm(albumDisplayName(index)).includes(q)&&!cards.some(x=>norm(x.value+" "+x.area).includes(q)))continue;
       const b=document.createElement("button"),im=document.createElement("img"),label=document.createElement("strong"),num=document.createElement("small");
-      b.type="button";b.className="album-cover";b.setAttribute("data-collection",albumSlugs[index]);
+      b.type="button";b.className="album-cover";b.setAttribute("data-collection",albumSlugs[index]);b.dataset.progressCover=String(index);
       im.alt="";im.loading="lazy";im.decoding="async";im.src=index===14?sharedCardBackImages[14]:"https://gameta.gg/media/collectibles/covers/"+albumSlugs[index]+"-cards.webp";
       im.onerror=()=>{im.hidden=true;};
       label.textContent=sets[index][0];num.textContent=found+" / "+cards.length+" "+pick("identificadas","identified","identifiées");
@@ -569,12 +613,11 @@ function renderGroupAlbum(){
   }else{
     const b=document.createElement("button");b.type="button";b.textContent=pick("← Ver todos los grupos","← All groups","← Tous les groupes");b.onclick=()=>show(-1);nav.prepend(b);
     const index=activeAlbum,all=[...albumGroups[index].values()],found=all.filter(x=>albumIsFound(x,index)).length;
-    const meta=document.createElement("p");meta.textContent=found+" / "+all.length+" "+pick("cartas identificadas encontradas","listed cards found","cartes répertoriées trouvées");album.append(meta);
+    const meta=document.createElement("p");meta.id="album-progress-count";meta.textContent=found+" / "+all.length+" "+pick("cartas identificadas encontradas","listed cards found","cartes répertoriées trouvées");album.append(meta);
     grid.className="album-card-grid";
     for(const row of all.sort((a,b)=>a.name.localeCompare(b.name)||a.variant.localeCompare(b.variant))){
       const checked=albumIsFound(row,index);
       if(q&&!norm(row.value+" "+row.area+" "+albumDisplayName(index)).includes(q))continue;
-      if(filter==="started"&&!checked||filter==="complete"&&!checked)continue;
       const tile=document.createElement("article"),open=document.createElement("button"),im=document.createElement("img"),label=document.createElement("strong"),mark=document.createElement("label"),box=document.createElement("input"),markText=document.createElement("span"),place=document.createElement("p");
       tile.className="album-card-cell"+(checked?" is-found":"");open.type="button";open.className="album-card-open";
       const frame=document.createElement("span");frame.className="album-art-frame";
@@ -586,7 +629,7 @@ function renderGroupAlbum(){
       open.onclick=()=>openCapriCard(row.name,row.variant,sets[index][0],row.img,{...cardMeta,albumSpot:spot},row.area,row.index,shownCardFront(im));
       mark.className="album-found";box.type="checkbox";box.checked=checked;box.setAttribute("aria-label",pick("Encontrada: ","Found: ","Trouvée : ")+row.value);
       markText.textContent=pick("Encontrada","Found","Trouvée");mark.append(box,markText);
-      box.onchange=()=>setCardFound(index,row,box.checked);
+      bindProgressEntry(tile,index,row,box);box.onchange=()=>setCardFound(index,row,box.checked);
       place.className="muted";place.textContent=row.area;tile.append(open,mark,place);if(index===17&&row.name==="Disastrous Duo"&&row.variant==="Maroon"){const credit=document.createElement("a");credit.href="https://www.odetoleonida.com/wiki/disastrous-duo-maroon/";credit.target="_blank";credit.rel="noopener noreferrer";credit.className="album-card-map";credit.style.fontSize=".72rem";credit.textContent=pick("Captura: Ode to Leonida ↗","Screenshot: Ode to Leonida ↗","Capture : Ode to Leonida ↗");tile.append(credit);}
       if(spot){
         const map=document.createElement("a");map.className="album-card-map";
@@ -598,8 +641,7 @@ function renderGroupAlbum(){
       appendCardVideo(tile,row.index,row.value);grid.append(tile);
     }
   }
-  if(!grid.childElementCount){const empty=document.createElement("p");empty.className="muted";empty.textContent=pick("No hay resultados con ese filtro.","Nothing matches that filter.","Aucun résultat avec ce filtre.");album.append(empty);}
-  else album.append(grid);container.append(album);
+  grid.id="album-results";const empty=document.createElement("p");empty.id="album-no-results";empty.className="muted";empty.textContent=pick("No hay resultados con ese filtro.","Nothing matches that filter.","Aucun résultat avec ce filtre.");album.append(grid,empty);container.append(album);
 }
 $("viewMode").addEventListener("change",render);function render(){
 const q=norm($("search").value),filter=$("filter").value;let total=0,complete=0;const container=$("sets");container.replaceChildren();
@@ -643,7 +685,7 @@ const list=document.createElement("ul");list.className="cards";cards.forEach((ca
 });
 $("total").textContent=total+t(" / 484 cartas encontradas");$("totalbar").style.width=total/484*100+"%";$("setsdone").textContent=complete+t(" / 18 colecciones completas");
 $("area").hidden=$("viewMode").value!=="area";if($("viewMode").value==="area")renderArea();else if($("viewMode").value==="groups")renderGroupAlbum();
-window.dispatchEvent(new Event("viceroute:progresschange"));
+refreshProgressUI();
 }
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);
 $("authButton").addEventListener("click",()=>{$("authPanel").hidden=!$("authPanel").hidden;authMessage("")});
