@@ -14,7 +14,7 @@ function translate(){
   group.setAttribute("aria-label",tr("Colección en el mapa","Map collection","Collection sur la carte"));
   search.placeholder=tr("Buscar carta o lugar","Search card or place","Chercher carte ou lieu");search.setAttribute("aria-label",search.placeholder);
   $("vrMapHideLabel").textContent=tr("Ocultar encontradas","Hide found","Masquer les trouvées");
-  $("vrMapLegend").textContent=tr("◆ Pendiente · ✓ Gris: encontrada","◆ Pending · ✓ Gray: found","◆ À trouver · ✓ Gris : trouvée");
+  $("vrMapLegend").textContent=tr("◆ Gris: pendiente · ✓ Dorado: encontrada","◆ Gray: pending · ✓ Gold: found","◆ Gris : à trouver · ✓ Doré : trouvée");
 }
 function stats(){
   if(loading){status.textContent=tr("Cargando ubicaciones…","Loading locations…","Chargement…");return;}
@@ -45,7 +45,7 @@ function refresh(){
   translate();stats();if(!map)return;
   for(const e of entries){
     const found=api.isFound(e.group,e.row),visible=matches(e)&&!(hide.checked&&found);
-    if(e.found!==found){e.marker.setIcon(pickIcon(found));e.marker.setZIndexOffset(found?-100:0);e.found=found;}
+    if(e.found!==found){e.marker.setIcon(pickIcon(found));e.marker.setZIndexOffset(0);e.found=found;}
     if(visible&&!map.hasLayer(e.marker))e.marker.addTo(map);
     else if(!visible&&map.hasLayer(e.marker))map.removeLayer(e.marker);
     if(e.marker.isPopupOpen())e.marker.setPopupContent(popup(e));
@@ -61,7 +61,7 @@ function focusResults(){
 function makeEntry(groupIndex,item){
   if(!item||!Number.isFinite(item.x)||!Number.isFinite(item.y)||typeof item.name!=="string")return null;
   const area=item.area||item.near||"",row=api.resolve(groupIndex,item.name,area);
-  const found=api.isFound(groupIndex,row),marker=L.marker([item.y,item.x],{icon:pickIcon(found),title:row.value,alt:row.value,keyboard:true,riseOnHover:true,zIndexOffset:found?-100:0});
+  const found=api.isFound(groupIndex,row),marker=L.marker([item.y,item.x],{icon:pickIcon(found),title:row.value,alt:row.value,keyboard:true,riseOnHover:true,zIndexOffset:0});
   const e={group:groupIndex,name:item.name,area,url:item.mapUrl||item.url,row,marker,found};
   marker.bindPopup(()=>popup(e),{maxWidth:250,autoPanPadding:[18,35]});return e;
 }
@@ -102,6 +102,20 @@ async function start(){
   if(!entries.length){status.textContent=tr("No se cargaron ubicaciones. Recarga.","No locations loaded. Reload.","Aucun lieu chargé. Actualisez.");return;}
   if(group.value!=="all"||search.value.trim())focusResults();
 }
+window.addEventListener("viceroute:focuscard",ev=>{
+  const d=ev.detail;if(!map||loading||!d)return;
+  const entry=entries.find(e=>e.group===d.group&&e.row.key===d.key);
+  if(!entry)return;
+  ev.preventDefault();
+  if(group.value!=="all"&&Number(group.value)!==entry.group)group.value="all";
+  if(!matches(entry))search.value="";
+  if(hide.checked&&api.isFound(entry.group,entry.row))hide.checked=false;
+  refresh();
+  frame.closest("#cardsMap").scrollIntoView({block:"start",behavior:"auto"});
+  map.invalidateSize({pan:true,animate:false});
+  map.setView(entry.marker.getLatLng(),Math.max(map.getZoom(),3),{animate:false});
+  entry.marker.openPopup();
+});
 group.addEventListener("change",focusResults);
 let searchTimer;search.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(focusResults,180);});
 hide.addEventListener("change",refresh);
