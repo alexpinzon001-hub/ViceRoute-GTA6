@@ -106,6 +106,9 @@ dialog.card-preview{width:min(92vw,540px);max-height:88dvh;overflow:auto;border:
 .album-art-frame{display:block;position:relative;width:min(98%,180px);aspect-ratio:5/9;margin:0 auto;overflow:hidden;border-radius:6px;background:#13172a}
 .album-art-frame img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:auto}
 .album-art-frame img[hidden]{display:none}
+/* Present the card area of its linked original in-game screenshot. */
+img[data-duo-maroon-capture]{object-fit:fill!important;clip-path:inset(15.10% 28.4% 18.35% 46.75%);transform-origin:0 0;transform:translate(-187%,-22.65%) scale(4,1.5026);}
+
 .album-cover strong{font-size:clamp(13px,3.5vw,16px);line-height:1.2}.album-cover small{font-size:.74rem;color:#ddd4ef}
 .album-card-cell{min-width:0;padding:9px;background:#171b2e;border:1px solid #343652;border-radius:10px}
 .album-card-open{width:100%;display:block;border:0;padding:0;background:none;text-align:center;color:#eef}
@@ -241,14 +244,20 @@ function cardStatsViewer(items){
 }
 // One ordered set of front images for location, album, detail and zoom.
 const verifiedFrontOverrides={
+  "17:Diddler:Maroon":"https://gameta.gg/_ipx/w_300&q_80/media/collectibles/the-legends-of-ratface-cards/diddler-maroon.webp",
+  "17:Disastrous Duo:Purple":"https://gameta.gg/_ipx/w_300&q_80/media/collectibles/the-legends-of-ratface-cards/disastrous-duo-purple.webp",
+  "17:Silver Age Betrayal:Maroon":"https://gameta.gg/_ipx/w_300&q_80/media/collectibles/the-legends-of-ratface-cards/silver-age-betrayal-maroon.webp",
+  "17:Disastrous Duo:Maroon":"https://www.odetoleonida.com/images/records/disastrous-duo-maroon.webp",
   "11:Kalisha:Silver":"https://gamesdb.gg/gta-6/images/game/collectibles/collectiblecardshookerkalishasilver.webp"
 };
+const ratfaceFrontBackups={"17:Diddler:Maroon":"https://gamesdb.gg/gta-6/images/game/collectibles/collectiblecardsratfacediddlermaroon-s.webp","17:Disastrous Duo:Purple":"https://gamesdb.gg/gta-6/images/game/collectibles/collectiblecardsratfaceduopurple-s.webp","17:Silver Age Betrayal:Maroon":"https://gamesdb.gg/gta-6/images/game/collectibles/collectiblecardsratfacebetrayalmaroon-s.webp"};
+const duoMaroonCapture="https://www.odetoleonida.com/images/records/disastrous-duo-maroon.webp";
 function setCardFront(img,index,name,variant,fallback,onMissing,shown){
   const key=index+":"+name+":"+variant;
-  const urls=[...new Set([shown,verifiedFrontOverrides[key],cardHdFronts[key],fallback].filter(Boolean))];
+  const urls=[...new Set([shown,verifiedFrontOverrides[key],cardHdFronts[key],fallback,ratfaceFrontBackups[key]].filter(Boolean))];
   let i=0;
   function next(){
-    if(i<urls.length)img.src=urls[i++];
+    if(i<urls.length){const url=urls[i++];img.toggleAttribute("data-duo-maroon-capture",url===duoMaroonCapture);if(Object.hasOwn(ratfaceFrontBackups,key)||url===duoMaroonCapture)img.referrerPolicy="no-referrer";img.src=url;}
     else {img.onerror=null;if(onMissing)onMissing();}
   }
   img.onerror=next;next();
@@ -364,7 +373,7 @@ function openCapriCard(name,variant,collection,src,details,area,index,shown){
   const title=document.createElement("h2");title.id="card-preview-title";title.textContent=name+" · "+variant;
   const art=document.createElement("img");art.alt=name+" · "+variant;setCardFront(art,index,name,variant,src,null,shown);
   const info=document.createElement("p");info.textContent=collection+((pick(details.esDetail,details.enDetail,details.frDetail))?" · "+(pick(details.esDetail,details.enDetail,details.frDetail)):"");
-  cardPreview.append(close,title,cardArtViewer(art,cardBack(index,name),name+" · "+variant,cardStatReadouts[index+":"+name]),info);
+  cardPreview.append(close,title,cardArtViewer(art,cardBack(index,name),name+" · "+variant,cardStatReadouts[index+":"+name]),info);if(index===17&&name==="Disastrous Duo"&&variant==="Maroon"){const credit=document.createElement("a");credit.href="https://www.odetoleonida.com/wiki/disastrous-duo-maroon/";credit.target="_blank";credit.rel="noopener noreferrer";credit.textContent=pick("Captura original: Ode to Leonida ↗","Original screenshot: Ode to Leonida ↗","Capture originale : Ode to Leonida ↗");cardPreview.append(credit);}
   if(details.stats){const stats=document.createElement("p");stats.style.color="#ffc24a";stats.textContent=details.stats;cardPreview.append(stats)}
   if(details.gameEn){
     const label=document.createElement("strong"), quote=document.createElement("blockquote");
@@ -447,7 +456,7 @@ areaCards["Redhill"]=[[11,"Drake","Gold","https://gtadb.net/images/media/derivat
 // Complete the four missing Ratface catalog variants using GTA6Help coordinates.
 for(const [area,name,variant,x,y,id,seconds] of [["Bobcat Key","Silver Age Betrayal","Maroon",-6777,-1044,"185d9706",203],["Kelly County","Disastrous Duo","Maroon",-6982,927,"dde30973",325],["Fuera de zonas mapeadas","Disastrous Duo","Purple",-5620,157,"b1466d30",252],["Fuera de zonas mapeadas","Diddler","Maroon",-5899,-67,"9f438308",220]]){
   const value=name+" - "+variant;
-  (areaCards[area]??=[]).push([17,name,variant,""]);
+  (areaCards[area]??=[]).push([17,name,variant,verifiedFrontOverrides["17:"+name+":"+variant]||""]);
   areaCounts[area]=(areaCounts[area]||0)+1;
   (extendedAreaSpots[area]??={})[value]={area,x,y,url:"https://gta6help.com/map/?place=game%3Acards-ratface-"+id};
   cardVideoGuides[17][value]=["PZ1JXZRbODo",seconds];
@@ -553,7 +562,7 @@ function renderGroupAlbum(){
         const dest=Array.isArray(saved[row.index])?saved[row.index]:[];saved[row.index]=[...dest,row.value];
         if(typeof gtag==="function")gtag("event","card_found",{collection:sets[index][0]});
       }}else for(const slot of new Set([index,row.index]))if(Array.isArray(saved[slot]))saved[slot]=saved[slot].filter(x=>typeof x!=="string"||albumKey(x)!==row.key);persist();render();};
-      place.className="muted";place.textContent=row.area;tile.append(open,mark,place);
+      place.className="muted";place.textContent=row.area;tile.append(open,mark,place);if(index===17&&row.name==="Disastrous Duo"&&row.variant==="Maroon"){const credit=document.createElement("a");credit.href="https://www.odetoleonida.com/wiki/disastrous-duo-maroon/";credit.target="_blank";credit.rel="noopener noreferrer";credit.className="album-card-map";credit.style.fontSize=".72rem";credit.textContent=pick("Captura: Ode to Leonida ↗","Screenshot: Ode to Leonida ↗","Capture : Ode to Leonida ↗");tile.append(credit);}
       if(spot){
         const map=document.createElement("a");map.className="album-card-map";
         map.href=spot.url;map.target="_blank";map.rel="noopener noreferrer";
