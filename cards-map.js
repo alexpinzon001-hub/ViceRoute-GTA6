@@ -72,7 +72,8 @@ async function start(){
   const crs=L.extend({},L.CRS.Simple,{transformation:new L.Transformation(1/32,512,-1/32,512)});
   map=L.map(frame,{crs,minZoom:-2,maxZoom:7,zoomSnap:0.5,zoomDelta:1,zoomControl:true,attributionControl:true,maxBounds:[[-16384,-16384],[16384,16384]],maxBoundsViscosity:0.9});
   const world=L.latLngBounds([[-16384,-16384],[16384,16384]]);
-  L.tileLayer("https://gta6help.com/images/map/tiles/day/{z}/{z},{x},{y}.jpg",{minZoom:-2,minNativeZoom:0,maxNativeZoom:5,maxZoom:7,noWrap:true,bounds:world,attribution:'<a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a> · <a href="https://map.gtadb.org/" target="_blank" rel="noopener">GTADB</a> · <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a>'}).addTo(map);
+  // The provider names tiles zoom,row,column (y before x), not XYZ.
+  L.tileLayer("https://gta6help.com/images/map/tiles/day/{z}/{z},{y},{x}.jpg",{minZoom:-2,minNativeZoom:0,maxNativeZoom:5,maxZoom:7,noWrap:true,bounds:world,attribution:'<a href="https://gta6help.com/map/data/" target="_blank" rel="noopener">GTA6Help</a> · <a href="https://map.gtadb.org/" target="_blank" rel="noopener">GTADB</a> · <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a>'}).addTo(map);
   map.fitBounds([[-8200,-10400],[10400,3200]],{padding:[8,8]});
   if("ResizeObserver" in window)new ResizeObserver(()=>map.invalidateSize({pan:true,animate:false})).observe(frame);
   else window.addEventListener("resize",()=>map.invalidateSize({pan:true,animate:false}));
