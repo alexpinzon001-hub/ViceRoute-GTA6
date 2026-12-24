@@ -172,7 +172,7 @@ html.cards-map-open,html.cards-map-open body{overflow:hidden;overscroll-behavior
 #cardsMap .map-failure{padding:16px;color:#fff}
 </style><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script></head>
 <body><main>
-<div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-bottom:10px"><select id="language" aria-label="Idioma"><option value="es">🇪🇸 Español</option><option value="en">🇺🇸 English</option><option value="fr">🇫🇷 Français</option></select><div id="authArea" style="position:relative"><button id="authButton" type="button" aria-label="Crear cuenta o iniciar sesión">👤 Cuenta</button><div id="authPanel" hidden style="position:fixed;right:12px;top:64px;max-height:calc(100dvh - 76px);overflow:auto;z-index:9999;box-sizing:border-box;width:min(320px,calc(100vw - 24px));padding:14px;background:#151827;border:1px solid #ff4fa3;border-radius:12px;box-shadow:0 12px 32px #0009"><button type="button" style="float:right" aria-label="Cerrar" onclick="this.parentElement.hidden=true">×</button><strong id="authTitle">Guarda tu avance en la nube</strong><p id="accountHelp" style="font-size:14px">Usa tu correo y una contraseña propia de ViceRoute. Si eres nuevo, pulsa Crear cuenta y confirma el correo.</p><input id="authEmail" type="email" autocomplete="email" placeholder="Tu correo de Gmail" aria-label="Correo electrónico" style="width:100%;margin-top:10px"><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Clave de ViceRoute (mínimo 6)" aria-label="Clave" style="width:100%;margin-top:7px"><div style="display:flex;gap:7px;margin-top:8px"><button id="signIn" type="button" style="flex:1">Iniciar sesión</button><button id="signUp" type="button" style="flex:1">Crear cuenta</button></div><button id="magicLink" type="button" style="width:100%;margin-top:8px;border-color:#8ba8ff">Entrar sin clave por Gmail</button><p id="mailHint" style="font-size:13px">Para entrar sin clave, abre el enlace de Gmail en este navegador.</p><p id="authMessage" role="status" class="muted" style="font-size:12px;margin:8px 0 0"></p></div></div></div>
+<div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-bottom:10px"><select id="language" aria-label="Idioma"><option value="es">🇪🇸 Español</option><option value="en">🇺🇸 English</option><option value="fr">🇫🇷 Français</option></select><div id="authArea" style="position:relative"><button id="authButton" type="button" aria-label="Crear cuenta o iniciar sesión">👤 Cuenta</button><div id="authPanel" hidden style="position:fixed;right:12px;top:64px;max-height:calc(100dvh - 76px);overflow:auto;z-index:9999;box-sizing:border-box;width:min(320px,calc(100vw - 24px));padding:14px;background:#151827;border:1px solid #ff4fa3;border-radius:12px;box-shadow:0 12px 32px #0009"><button type="button" style="float:right" aria-label="Cerrar" onclick="this.parentElement.hidden=true">×</button><strong id="authTitle">Guarda tu avance en la nube</strong><p id="accountHelp" style="font-size:14px">Entra con Google para guardar tus cartas. No necesitamos tu contraseña de Gmail. También puedes usar una contraseña propia de ViceRoute.</p><button id="googleSignIn" type="button" style="display:block;width:100%;color:#222;background:#fff;border-color:#dadce0;font-weight:700;padding:12px">Continuar con Google</button><input id="authEmail" type="email" autocomplete="email" placeholder="Tu correo de Gmail" aria-label="Correo electrónico" style="width:100%;margin-top:10px"><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Clave de ViceRoute (mínimo 6)" aria-label="Clave" style="width:100%;margin-top:7px"><div style="display:flex;gap:7px;margin-top:8px"><button id="signIn" type="button" style="flex:1">Iniciar sesión</button><button id="signUp" type="button" style="flex:1">Crear cuenta</button></div><button id="magicLink" type="button" style="width:100%;margin-top:8px;border-color:#8ba8ff">Entrar sin clave por Gmail</button><p id="mailHint" style="font-size:13px">Para entrar sin clave, abre el enlace de Gmail en este navegador.</p><p id="authMessage" role="status" class="muted" style="font-size:12px;margin:8px 0 0"></p></div></div></div>
 <p id="syncState" role="status" style="font-size:14px;color:#bce8ff"></p><a href="index.html">← Volver a ViceRoute</a>
 <h1>Cartas de GTA</h1>
 <section id="cardsMap" aria-labelledby="cardsMapTitle"><header><h2 id="cardsMapTitle">Mapa de cartas</h2><div class="map-actions"><button id="cardsMapToggle" type="button" aria-controls="cardsMapFrame" aria-expanded="false">⛶ Pantalla completa</button></div></header>
@@ -190,7 +190,7 @@ const sets=[["Los Santos Corkers",24],["Vice City Flamingos",24],["Liberty City 
 const guestKey="viceRouteCardsV1";let key=guestKey;let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}");if(!saved||typeof saved!=="object"||Array.isArray(saved))saved={}}catch(e){saved={}}
 const manateesImportToken="m7-7c9d2e";try{const importToken=new URLSearchParams(location.search).get("mis-cartas");if(importToken===manateesImportToken){const found=["Gouwan Marcus - Standard","Tusi Taufua - Green","John Morgan - Green","John Morgan - Dusty Pink","Anthony Ross - Silver","Anthony Ross - Green","Dominic Brizzolato - Bronze"];const existing=Array.isArray(saved[6])?saved[6]:[];saved[6]=[...existing,...found.filter(value=>!existing.some(card=>typeof card==="string"&&card.toLocaleLowerCase()===value.toLocaleLowerCase()))];localStorage.setItem(key,JSON.stringify(saved));history.replaceState({},document.title,location.pathname)}}catch(e){}
 const $=id=>document.getElementById(id);const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase();
-const supabaseClient=window.supabase?.createClient("https://dgquysdbmgadgzuwtezm.supabase.co","sb_publishable_qaP2ctTBfF6ihXLsmGxQZw_7X809jTN");let currentUser=null;
+const supabaseClient=(()=>{try{return window.supabase?.createClient("https://dgquysdbmgadgzuwtezm.supabase.co","sb_publishable_qaP2ctTBfF6ihXLsmGxQZw_7X809jTN")}catch{return null}})();let currentUser=null;
 let lang="es";try{const savedLanguage=localStorage.getItem("viceRouteLanguage");if(savedLanguage==="en"||savedLanguage==="fr")lang=savedLanguage}catch(e){} const dictionary={"Todas":"All","Iniciadas":"Started","Por ubicación":"By location","Por colección":"By collection","Vista":"View","Ubicación":"Location","Idioma":"Language","Cartas de GTA — ViceRoute":"GTA Cards — ViceRoute","← Volver a ViceRoute":"← Back to ViceRoute","Cartas de GTA":"GTA Cards","Registra por nombre las cartas que ya encontraste y sigue tu avance por colección. Inicia sesión para guardar tu avance en la nube.":"Record the cards you have found by name and track your progress by collection. Your progress is saved in this browser.","Consultar lista y ubicaciones en Tracker.gg ↗":"View card list and locations on Tracker.gg ↗","Buscar colección o carta registrada":"Search collections or saved cards","Filtrar colecciones":"Filter collections","Todas las colecciones":"All collections","Con cartas registradas":"Started collections","Completas":"Completed","Referencia: ":"Reference: "," (484 cartas en 18 colecciones, consulta del 11/12/2026). El registro de ViceRoute es independiente del progreso que marques en Tracker.gg y de tus trofeos.":" (484 cards in 18 collections, checked December 11, 2026). ViceRoute progress is independent of Tracker.gg and your trophies.","No se pudo guardar el registro en este navegador.":"Could not save progress in this browser."," encontradas":" found","Mis cartas · añadir y revisar":"My cards · add and review","Nombre y variante de la carta":"Card name and variant","Nombre de la carta de ":"Card name in ","Añadir":"Add","Esta colección ya alcanzó ":"This collection already has "," cartas.":" cards.","Esta carta ya está registrada en esta colección.":"This card is already saved in this collection.","Quitar":"Remove","Quitar ":"Remove "," / 484 cartas encontradas":" / 484 cards found"," / 18 colecciones completas":" / 18 collections completed"};const french={"Todas":"Toutes","Iniciadas":"Commencées","Por ubicación":"Par lieu","Por colección":"Par collection","Vista":"Vue","Ubicación":"Lieu","Idioma":"Langue","Cartas de GTA — ViceRoute":"Cartes de GTA — ViceRoute","← Volver a ViceRoute":"← Retour à ViceRoute","Cartas de GTA":"Cartes de GTA","Registra por nombre las cartas que ya encontraste y sigue tu avance por colección. Inicia sesión para guardar tu avance en la nube.":"Enregistre les cartes que tu as trouvées et suis ta progression par collection. Elle est enregistrée dans ce navigateur.","Consultar lista y ubicaciones en Tracker.gg ↗":"Voir la liste et les emplacements sur Tracker.gg ↗","Buscar colección o carta registrada":"Rechercher une collection ou une carte trouvée","Filtrar colecciones":"Filtrer les collections","Todas las colecciones":"Toutes les collections","Con cartas registradas":"Avec des cartes trouvées","Completas":"Terminées","Referencia: ":"Référence : "," (484 cartas en 18 colecciones, consulta del 11/12/2026). El registro de ViceRoute es independiente del progreso que marques en Tracker.gg y de tus trofeos.":" (484 cartes en 18 collections, liste consultée le 11/12/2026). La progression sur ViceRoute est indépendante de celle de Tracker.gg et de tes trophées.","No se pudo guardar el registro en este navegador.":"Impossible d’enregistrer la progression dans ce navigateur."," encontradas":" trouvées","Mis cartas · añadir y revisar":"Mes cartes · ajouter et consulter","Nombre y variante de la carta":"Nom et variante de la carte","Nombre de la carta de ":"Nom de la carte dans ","Añadir":"Ajouter","Esta colección ya alcanzó ":"Cette collection compte déjà "," cartas.":" cartes.","Esta carta ya está registrada en esta colección.":"Cette carte est déjà enregistrée dans cette collection.","Quitar":"Retirer","Quitar ":"Retirer "," / 484 cartas encontradas":" / 484 cartes trouvées"," / 18 colecciones completas":" / 18 collections terminées","24 cartas · coordenadas":"24 cartes · coordonnées","Ver en mapa ↗":"Voir sur la carte ↗","Fuente: GTA6Help":"Source : GTA6Help","Cerrar ✕":"Fermer ✕","Descripción del juego (traducción)":"Description du jeu (traduction)","Ver video":"Voir la vidéo","Ubicación: GTA6Help y guías de la comunidad.":"Emplacement : GTA6Help et guides de la communauté.","Ampliar carta: ":"Agrandir la carte : ","Imagen no disponible":"Image indisponible","Ver video de ":"Voir la vidéo de "," cartas identificadas encontradas":" cartes répertoriées trouvées","Guía de ubicaciones · listado provisional":"Guide des emplacements · liste provisoire","Foto del juego: ":"Capture du jeu : ","Guías en video":"Guides vidéo"};const t=s=>lang==="fr"?(french[s]||s):lang==="en"?(dictionary[s]||s):s;const pick=(es,en,fr)=>lang==="fr"?fr:lang==="en"?en:es;const staticNodes=[];const walker=document.createTreeWalker(document.querySelector("main"),NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;if(dictionary[n.nodeValue])staticNodes.push([n,n.nodeValue]);}const attrs=[];document.querySelectorAll("main [placeholder],main [aria-label]").forEach(n=>["placeholder","aria-label"].forEach(a=>{const v=n.getAttribute(a);if(dictionary[v])attrs.push([n,a,v])}));function applyLanguage(){document.documentElement.lang=lang;document.title=t("Cartas de GTA — ViceRoute");staticNodes.forEach(([n,v])=>n.nodeValue=t(v));attrs.forEach(([n,a,v])=>n.setAttribute(a,t(v)));$("language").value=lang;$("groupMode").textContent=pick("Por grupo de colección","By collection group","Par groupe de collection");render();}$("language").addEventListener("change",()=>{lang=$("language").value;try{localStorage.setItem("viceRouteLanguage",lang)}catch(e){}applyLanguage()});
 
 const corkersCoordinates=[{"name":"Victor Maravilla - Standard","area":"Ambrosia","x":-3363,"y":4130,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-02d168f5"},{"name":"Carlos Larios - Silver","area":"Balsero, Vice City","x":-2155,"y":442,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-e19e5040"},{"name":"Franklin Turner - Bronze","area":"Belville","x":-1670,"y":2876,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-d529f97b"},{"name":"Franklin Turner - Gold","area":"Capri","x":-7354,"y":298,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-8261767e"},{"name":"Xavier Gomez - Standard","area":"Hamlet","x":-3006,"y":-3245,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-7b2e857f"},{"name":"Jesus De Fuente - Standard","area":"Hamlet","x":-2527,"y":-3295,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-e354d417"},{"name":"Anthony Herndon - Bronze","area":"Kelly County","x":-5106,"y":4250,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-b32f96af"},{"name":"Terrence Jackson - Deep Red","area":"Leonard County","x":-581,"y":2641,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-46fa7e59"},{"name":"Miguel Ayala - Standard","area":"Lummox County","x":-2808,"y":8017,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-dafcbb6d"},{"name":"Terrence Jackson - Silver","area":"Lummox County","x":-1185,"y":7023,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-e2ff4550"},{"name":"Terrence Jackson - Navy Blue","area":"Mariana County","x":-4362,"y":-1899,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-307d13d7"},{"name":"Samuel Buono - Silver","area":"Mariana County","x":-4005,"y":-2416,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-d172bdcf"},{"name":"Carlos Larios - Bronze","area":"Ocean Beach, Vice Beach","x":1437,"y":1007,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-15d44a27"},{"name":"Aoi Watanabe - Standard","area":"Peacock Bay, Vice City","x":-1318,"y":-1610,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-c639cde4"},{"name":"Carlos Larios - Gold","area":"Rockridge, Vice City","x":-1024,"y":795,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-549539ef"},{"name":"Jonah Clemmons - Deep Red","area":"Salton, Vice City","x":-1360,"y":-996,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-556182ec"},{"name":"Jonah Clemmons - Navy Blue","area":"Southside, Vice City","x":-1929,"y":-2415,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-f6abdc54"},{"name":"Samuel Buono - Deep Red","area":"Tequesta, Vice City","x":-837,"y":-806,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-29843984"},{"name":"Anthony Herndon - Gold","area":"Tequesta, Vice City","x":-950,"y":-941,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-c0cb96f3"},{"name":"Anthony Herndon - Silver","area":"Vice City International Airport","x":-2343,"y":-797,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-17e90324"},{"name":"Franklin Turner - Silver","area":"Waning Sands","x":253,"y":3914,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-63960ea7"},{"name":"Si-Woo Choo - Standard","area":"Washington Beach, Vice Beach","x":1701,"y":2576,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-69d0f22e"},{"name":"Jonah Clemmons - Silver","area":"Watson Bay","x":-4632,"y":-3180,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-56bc8ffa"},{"name":"Samuel Buono - Navy Blue","area":"Watson Bay","x":-4434,"y":-3294,"url":"https://gta6help.com/map/?place=game%3Acards-corkers-39c4fdbf"}];
@@ -212,9 +212,7 @@ const credit=document.createElement("a");credit.href="https://gta6help.com/map/c
 const narcosSavedLocations=[{"name":"Kyle Lewicki - Orange","area":"Capri","x":-6927,"y":171,"url":"https://gta6help.com/map/?place=game%3Acards-narcos-e750536f","photo":"https://gta6direct.com/world/spots/card-vice-city-narcos/11-photo.webp"},{"name":"Dylan Ezequiel Mack Jr. - Silver","area":"Capri","x":-6644,"y":-82,"url":"https://gta6help.com/map/?place=game%3Acards-narcos-6965b3fa","photo":"https://gta6direct.com/world/spots/card-vice-city-narcos/19-photo.webp"},{"name":"Leroy Rook - Silver","area":"Peregrine Bay","x":-1838,"y":-2879,"url":"https://gta6help.com/map/?place=game%3Acards-narcos-fb540433","photo":"https://gta6direct.com/world/spots/card-vice-city-narcos/24-photo.webp"}];
 const savedCardLocationKey = name => norm(name).replace(/[^a-z0-9]/g, "");
 
-let ready=false, writes=Promise.resolve(), generation=0;
-function statusText(msg){$("syncState").textContent=msg}
-function readLocal(k){try{const p=JSON.parse(localStorage.getItem(k));return p&&typeof p==="object"&&!Array.isArray(p)?p:{}}catch{return {}}}
+
 function mergeProgress(...sources){
  const out={};
  for(const source of sources)for(const [i,list] of Object.entries(source||{})){
@@ -224,16 +222,104 @@ function mergeProgress(...sources){
  }
  return out;
 }
+// A journal records explicit card changes rather than shipping a stale whole-browser snapshot.
+function progressDelta(before,after){
+ const prior=mergeProgress(before),next=mergeProgress(after),ops=[];
+ for(const slot of new Set([...Object.keys(prior),...Object.keys(next)])){
+  const a=new Map((prior[slot]||[]).map(value=>[albumKey(value),value]));
+  const b=new Map((next[slot]||[]).map(value=>[albumKey(value),value]));
+  for(const [k,value] of a)if(!b.has(k))ops.push({slot,value,found:false});
+  for(const [k,value] of b)if(!a.has(k))ops.push({slot,value,found:true});
+ }
+ return ops;
+}
+function applyOps(progress,ops){
+ const next=mergeProgress(progress);
+ for(const {slot,value,found} of ops){
+  if(!/^\d+$/.test(slot)||typeof value!=="string"||typeof found!=="boolean")continue;
+  const list=next[slot]??=[],k=albumKey(value);
+  if(found){if(!list.some(x=>albumKey(x)===k))list.push(value);}
+  else next[slot]=list.filter(x=>albumKey(x)!==k);
+ }
+ return next;
+}
+function nextTimestamp(previous){
+ const t=Date.parse(previous);
+ return new Date(Math.max(Date.now(),Number.isFinite(t)?t+1:0)).toISOString();
+}
+
+
+let ready=false, writes=Promise.resolve(), generation=0,lastLocal={},lastOpStamp=0;
+function statusText(msg){$("syncState").textContent=msg}
+function readLocal(k){try{const p=JSON.parse(localStorage.getItem(k));return p&&typeof p==="object"&&!Array.isArray(p)?p:{}}catch{return {}}}
+function preserveBackup(k,progress){
+ // Keep the original browser marks intact, including after a failed import.
+ if(Object.values(progress||{}).some(list=>Array.isArray(list)&&list.length)&&!localStorage.getItem(k+":backup-before-oauth"))
+  localStorage.setItem(k+":backup-before-oauth",JSON.stringify(progress));
+}
+function queueOps(k,ops){
+ for(const op of ops){
+  lastOpStamp=Math.max(Date.now(),lastOpStamp+1);const id=String(lastOpStamp).padStart(15,"0")+":"+crypto.randomUUID();
+  localStorage.setItem(k+":op:"+id,JSON.stringify(op));
+ }
+}
+function readOps(k){
+ const prefix=k+":op:";
+ return Object.keys(localStorage).filter(name=>name.startsWith(prefix)).sort().flatMap(name=>{
+  try{
+   const op=JSON.parse(localStorage.getItem(name));return op&&/^\d+$/.test(op.slot)&&typeof op.value==="string"&&typeof op.found==="boolean"?[{...op,name}]:[];
+  }catch{return []}
+ });
+}
+function setLocalView(progress){
+ const next=mergeProgress(progress),changed=progressDelta(saved,next).length>0;
+ saved=next;localStorage.setItem(key,JSON.stringify(saved));
+ lastLocal=structuredClone(saved);if(changed){if($('viewMode').value==='area'||$('viewMode').value==='groups')refreshProgressUI();else render();}
+}
+function loadProgressRow(id){
+ return supabaseClient.from("card_progress").select("progress,updated_at").eq("user_id",id).maybeSingle();
+}
 function syncToCloud(){
- if(!currentUser||!ready)return;
- const id=currentUser.id,ver=generation,progress=structuredClone(saved);
+ if(!currentUser||!ready)return Promise.resolve();
+ const id=currentUser.id,ver=generation,k=key;
  statusText("Guardando en la nube…");
  writes=writes.then(async()=>{
   if(ver!==generation)return;
-  const {error}=await supabaseClient.from("card_progress").upsert({user_id:id,progress,updated_at:new Date().toISOString()});
-  if(error)throw error;
-  if(ver===generation){if(JSON.stringify(progress)===JSON.stringify(saved))localStorage.removeItem(key+":pending");statusText("✓ Avance sincronizado con tu cuenta");}
- }).catch(()=>{if(ver===generation)statusText("No se pudo subir el avance. Revisa tu conexión y recarga la página.")});
+  for(let attempt=0;attempt<8;attempt++){
+   const ops=readOps(k);
+   if(!ops.length){
+    // No unsaved card changes: fetch current cloud progress without overwriting it.
+    const {data,error}=await loadProgressRow(id);if(error)throw error;
+    if(ver!==generation)return;
+    const pending=readOps(k);
+    setLocalView(applyOps(data?.progress,pending));
+    if(!pending.length){localStorage.removeItem(k+":pending");statusText("✓ Avance sincronizado con tu cuenta");return;}
+    continue;
+   }
+   const {data,error}=await loadProgressRow(id);if(error)throw error;
+   if(ver!==generation)return;
+   const progress=applyOps(data?.progress,ops),updated_at=nextTimestamp(data?.updated_at);
+   let result;
+   if(data){
+    let q=supabaseClient.from("card_progress").update({progress,updated_at}).eq("user_id",id);
+    q=data.updated_at==null?q.is("updated_at",null):q.eq("updated_at",data.updated_at);
+    result=await q.select("updated_at").maybeSingle();
+    if(!result.error&&!result.data)continue; // Another device changed the row; retry using fresh state.
+   }else{
+    result=await supabaseClient.from("card_progress").insert({user_id:id,progress,updated_at}).select("updated_at").maybeSingle();
+    if(result.error?.code==="23505")continue; // Someone else created the row first.
+   }
+   if(result.error)throw result.error;
+   if(!result.data)throw Error("Sin confirmación del guardado");
+   // Delete only acknowledged journal records, never the original browser progress.
+   for(const op of ops)localStorage.removeItem(op.name);
+   if(ver!==generation)return;
+   const pending=readOps(k);
+   setLocalView(applyOps(progress,pending));
+   if(!pending.length){localStorage.removeItem(k+":pending");statusText("✓ Avance sincronizado con tu cuenta");return;}
+  }
+  throw Error("Conflicto de guardado; las operaciones quedan pendientes");
+ }).catch(()=>{if(ver===generation)statusText("No se pudo subir el avance. Conservamos los cambios en este navegador; reconecta o recarga para reintentar.")});
  return writes;
 }
 function authMessage(text){$("authMessage").textContent=text}
@@ -242,32 +328,52 @@ function setAuthUI(){
  $("authButton").textContent=logged?"👤 Mi cuenta":"👤 Entrar o registrarme";
  $("authTitle").textContent=logged?currentUser.email:"Guarda tu avance en la nube";
  $("signIn").textContent=logged?"Cerrar sesión":"Iniciar sesión";
- for(const id of ["signUp","authEmail","authPassword","magicLink","mailHint","accountHelp"])$(id).hidden=logged;
+ for(const id of ["googleSignIn","signUp","authEmail","authPassword","magicLink","mailHint","accountHelp"])$(id).hidden=logged;
  if(logged){$("authPassword").value="";$("authPanel").hidden=true}
 }
 async function applySession(session){
  const user=session?.user||null;
  if(user&&currentUser?.id===user.id)return;
  const ver=++generation;
- ready=false;currentUser=user;setAuthUI();
- key=user?guestKey+":"+user.id:guestKey;
- saved=readLocal(key);
- render();refreshProgressUI();
- if(!user){statusText("Avance local · Entra con Gmail para sincronizar");return}
+ ready=false;currentUser=user;setAuthUI();key=user?guestKey+":"+user.id:guestKey;
+ saved=readLocal(key);lastLocal=structuredClone(saved);render();refreshProgressUI();
+ if(!user){statusText("Avance local · Entra con Google para sincronizar");return}
  statusText("Consultando tu avance…");
  try{
-  const {data,error}=await supabaseClient.from("card_progress").select("progress").eq("user_id",user.id).maybeSingle();
-  if(ver!==generation)return;
-  if(error)throw error;
-  const guest=readLocal(guestKey);
-  const include=Object.values(guest).some(x=>Array.isArray(x)&&x.length)&&confirm("¿Añadir las cartas de este navegador a "+user.email+"? Se conservarán las de tu cuenta.");
-  saved=mergeProgress(data?.progress,localStorage.getItem(key+":pending")||!data?saved:null,include?guest:null);
-  localStorage.setItem(key,JSON.stringify(saved));
-  localStorage.setItem(key+":pending","1");if(include)localStorage.removeItem(guestKey);
-  ready=true;render();refreshProgressUI();await syncToCloud();
+  const legacy=localStorage.getItem(key+":pending")&&!localStorage.getItem(key+":legacyMigrated");
+  const localBefore=readLocal(key);
+  preserveBackup(key,localBefore);preserveBackup(guestKey,readLocal(guestKey));
+  const {data,error}=await loadProgressRow(user.id);if(ver!==generation)return;if(error)throw error;
+  // A previous version had only a pending snapshot. Keep its found cards conservatively,
+  // but do not infer intentional removals from absences or overwrite remote cards.
+  if(legacy){
+   const pending=readOps(key),base=applyOps(data?.progress,pending);
+   const explicit=new Map(pending.map(op=>[op.slot+":"+albumKey(op.value),op.found]));
+   queueOps(key,progressDelta(base,mergeProgress(base,localBefore)).filter(op=>!explicit.has(op.slot+":"+albumKey(op.value))));
+   localStorage.setItem(key+":legacyMigrated","1");
+  }else if(!data&&!readOps(key).length){
+   queueOps(key,progressDelta({},localBefore));
+  }
+  const guest=readLocal(guestKey),accepted=readLocal(key+":guestAccepted");
+  const newGuest=progressDelta(accepted,mergeProgress(accepted,guest)).filter(op=>op.found);
+  if(newGuest.length&&confirm("¿Añadir "+newGuest.length+" cartas de este navegador a "+user.email+"? Se conservarán las de tu cuenta y tu copia local.")){
+   queueOps(key,newGuest);
+   localStorage.setItem(key+":guestAccepted",JSON.stringify(mergeProgress(accepted,guest)));
+  }
+  setLocalView(applyOps(data?.progress,readOps(key)));
+  ready=true;await syncToCloud();
  }catch{if(ver===generation)statusText("No se pudo cargar la nube. Tu avance local se conserva. Recarga para reintentar.")}
 }
-function persist(){try{localStorage.setItem(key,JSON.stringify(saved));if(currentUser)localStorage.setItem(key+":pending","1")}catch{statusText("No se pudo guardar en este navegador.")}if(currentUser&&ready)void syncToCloud()}
+function persist(){
+ try{
+  if(currentUser)queueOps(key,progressDelta(lastLocal,saved));
+  localStorage.setItem(key,JSON.stringify(saved));lastLocal=structuredClone(saved);
+ }catch{statusText("No se pudo guardar en este navegador.");return;}
+ if(currentUser&&ready)void syncToCloud();
+}
+window.addEventListener("online",()=>{if(currentUser&&ready)void syncToCloud()});
+window.addEventListener("focus",()=>{if(currentUser&&ready)void syncToCloud()});
+
 
 const cardPreview=document.createElement("dialog");cardPreview.className="card-preview";cardPreview.setAttribute("aria-labelledby","card-preview-title");document.body.append(cardPreview);
 const capriPreviews = {
@@ -595,7 +701,7 @@ const mapProgress={
 };
 window.ViceRouteMapProgress=mapProgress;
 
-window.addEventListener("storage",e=>{if(e.key!==key)return;try{const incoming=JSON.parse(e.newValue||"{}");if(incoming&&typeof incoming==="object"&&!Array.isArray(incoming)){saved=incoming;refreshProgressUI();}}catch(err){}});
+window.addEventListener("storage",e=>{if(e.key!==key)return;try{const incoming=JSON.parse(e.newValue||"{}");if(incoming&&typeof incoming==="object"&&!Array.isArray(incoming)){saved=incoming;lastLocal=structuredClone(saved);refreshProgressUI();}}catch(err){}});
 // Progress changes must not recreate or reload existing card images.
 const progressEntries=new WeakMap();
 function bindProgressEntry(node,group,row,checkbox){
@@ -738,6 +844,7 @@ refreshProgressUI();
 }
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);
 $("authButton").addEventListener("click",()=>{$("authPanel").hidden=!$("authPanel").hidden;authMessage("")});
+$("googleSignIn").addEventListener("click",async()=>{if(!supabaseClient||currentUser)return;try{authMessage("Abriendo Google…");$("googleSignIn").disabled=true;const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,scopes:"openid email profile"}});if(error)throw error;}catch{authMessage("No se pudo iniciar con Google. Tus cartas siguen guardadas en este navegador.");$("googleSignIn").disabled=false;}});
 $("signUp").addEventListener("click",async()=>{const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||password.length<6){authMessage("Escribe un correo y una clave de mínimo 6 caracteres.");return}authMessage("Creando cuenta…");const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error){authMessage(error.message);return}authMessage(data.session?"Cuenta creada.":"Confirma tu cuenta en el correo. Después vuelve aquí e inicia sesión.");if(data.session)await applySession(data.session)});
 $("magicLink").addEventListener("click",async()=>{if(currentUser){authMessage("Ya tienes una sesión iniciada.");return}const email=$("authEmail").value.trim();if(!/^[^@\s]+@gmail\.com$/i.test(email)){authMessage("Escribe tu dirección completa de Gmail.");return}$("magicLink").disabled=true;try{authMessage("Enviando enlace seguro a Gmail…");const {error}=await supabaseClient.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});if(error){authMessage("No se pudo enviar el enlace: "+error.message);return}authMessage("Revisa Gmail y abre el enlace en este navegador para sincronizar tus cartas.");}catch{authMessage("No se pudo conectar. Intenta de nuevo.")}finally{$("magicLink").disabled=false}});
 $("signIn").addEventListener("click",async()=>{if(currentUser){await writes;const {error}=await supabaseClient.auth.signOut();if(error){authMessage(error.message);return}await applySession(null);authMessage("");return}const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||!password){authMessage("Escribe tu correo y clave.");return}authMessage("Iniciando sesión…");const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){authMessage("No fue posible iniciar sesión: "+error.message);return}authMessage("");await applySession(data.session)});
@@ -764,7 +871,7 @@ function applyCardImportFragment(fragment){
       for(const [cardKey,value] of items){if(!current.some(c=>typeof c==="string"&&albumKey(c)===cardKey)){current.push(value);added++}}
       next[group]=current;
     }
-    localStorage.setItem(key,JSON.stringify(next));saved=next;
+    saved=next;persist();
     note.textContent=pick("Registro actualizado: ","Progress updated: ","Progression mise à jour : ")+added+pick(" cartas nuevas. Se conservaron las anteriores."," new cards. Previous progress kept."," nouvelles cartes. Progression précédente conservée.");
   }catch(e){note.textContent=pick("No se pudo importar el progreso. No se modificaron tus cartas.","Progress could not be imported. Your cards were not changed.","Impossible d’importer la progression. Vos cartes n’ont pas été modifiées.");}
   $("total").closest(".hero").after(note);
@@ -774,7 +881,7 @@ setAuthUI();applyLanguage();
 if(new URLSearchParams(location.search).get("cuenta")==="1")$("authPanel").hidden=false;
 if(supabaseClient)supabaseClient.auth.getSession().then(({data})=>applySession(data.session)).catch(()=>statusText("No se pudo iniciar sesión."));
 else{
- for(const id of ["signUp","signIn","magicLink"])$(id).disabled=true;
+ for(const id of ["googleSignIn","signUp","signIn","magicLink"])$(id).disabled=true;
  statusText("Cuenta no disponible. Puedes guardar cartas en este navegador.");
 }
 function foundCardKey(value){
