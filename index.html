@@ -381,7 +381,7 @@ let saved={};try{saved=JSON.parse(localStorage.getItem('viceroute-personal')||'{
   });
 })();
 </script>
-<dialog id="vr-account-dialog" aria-labelledby="vr-account-title"><h2 id="vr-account-title">Mi cuenta</h2><p>Guarda tus cartas y consulta tu avance en otros dispositivos. Puedes crear tu cuenta con un enlace enviado a Gmail.</p><a class="btn" href="cartas.html?cuenta=1">Mi cuenta y registro con Gmail</a><form method="dialog"><button class="btn" autofocus>Cerrar</button></form></dialog>
+<dialog id="vr-account-dialog" aria-labelledby="vr-account-title"><h2 id="vr-account-title">Mi cuenta</h2><p>Guarda tus cartas y consulta tu avance en otros dispositivos. Puedes iniciar sesión con Google para conservar las cartas de tu cuenta en otros dispositivos.</p><a class="btn" href="cartas.html?cuenta=1">Mi cuenta y registro con Gmail</a><form method="dialog"><button class="btn" autofocus>Cerrar</button></form></dialog>
 <script>
 document.getElementById("vr-account-button").addEventListener("click",()=>document.getElementById("vr-account-dialog").showModal());
 </script>
