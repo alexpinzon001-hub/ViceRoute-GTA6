@@ -212,28 +212,75 @@ const credit=document.createElement("a");credit.href="https://gta6help.com/map/c
 const narcosSavedLocations=[{"name":"Kyle Lewicki - Orange","area":"Capri","x":-6927,"y":171,"url":"https://gta6help.com/map/?place=game%3Acards-narcos-e750536f","photo":"https://gta6direct.com/world/spots/card-vice-city-narcos/11-photo.webp"},{"name":"Dylan Ezequiel Mack Jr. - Silver","area":"Capri","x":-6644,"y":-82,"url":"https://gta6help.com/map/?place=game%3Acards-narcos-6965b3fa","photo":"https://gta6direct.com/world/spots/card-vice-city-narcos/19-photo.webp"},{"name":"Leroy Rook - Silver","area":"Peregrine Bay","x":-1838,"y":-2879,"url":"https://gta6help.com/map/?place=game%3Acards-narcos-fb540433","photo":"https://gta6direct.com/world/spots/card-vice-city-narcos/24-photo.webp"}];
 const savedCardLocationKey = name => norm(name).replace(/[^a-z0-9]/g, "");
 
-let ready=false, writes=Promise.resolve(), generation=0;
+let ready=false, writes=Promise.resolve(), generation=0, operationSequence=0;
 function statusText(msg){$("syncState").textContent=msg}
 function readLocal(k){try{const p=JSON.parse(localStorage.getItem(k));return p&&typeof p==="object"&&!Array.isArray(p)?p:{}}catch{return {}}}
-function mergeProgress(...sources){
- const out={};
- for(const source of sources)for(const [i,list] of Object.entries(source||{})){
-  if(!Array.isArray(list)||!/^\d+$/.test(i))continue;
-  const dest=out[i]??=[];
-  for(const card of list)if(typeof card==="string"&&!dest.some(c=>albumKey(c)===albumKey(card)))dest.push(card);
+function readPending(accountKey=key){
+ const prefix=accountKey+":opbatch:", batches=[];
+ for(let i=0;i<localStorage.length;i++){
+  const storageKey=localStorage.key(i);
+  if(!storageKey?.startsWith(prefix))continue;
+  try{const ops=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(ops)&&ops.length)batches.push({storageKey,ops})}catch{}
+ }
+ return batches.sort((a,b)=>a.storageKey.localeCompare(b.storageKey));
+}
+function withOperations(progress,batches){
+ const out=structuredClone(progress||{});
+ for(const {ops} of batches)for(const op of ops){
+  const list=Array.isArray(out[op.slot])?out[op.slot]:[];
+  const k=albumKey(op.value);
+  if(op.found){if(!list.some(x=>typeof x==="string"&&albumKey(x)===k))out[op.slot]=[...list,op.value];}
+  else if(list.some(x=>typeof x==="string"&&albumKey(x)===k))out[op.slot]=list.filter(x=>typeof x!=="string"||albumKey(x)!==k);
  }
  return out;
 }
-function syncToCloud(){
- if(!currentUser||!ready)return;
- const id=currentUser.id,ver=generation,progress=structuredClone(saved);
- statusText("Guardando en la nube…");
+function opsFromProgress(p){
+ const ops=[];
+ for(const [slot,cards] of Object.entries(p||{})){
+  if(!/^(?:[0-9]|1[0-7])$/.test(slot)||!Array.isArray(cards))continue;
+  for(const value of cards)if(typeof value==="string"&&value.trim()&&value.length<=200&&albumKey(value))ops.push({slot:Number(slot),value,found:true});
+ }
+ return ops;
+}
+function enqueueOperations(changes,accountKey=key){
+ for(let i=0;i<changes.length;i+=128){
+  const ops=changes.slice(i,i+128).map(op=>({...op,id:crypto.randomUUID()}));
+  const batchName=accountKey+":opbatch:"+String(Date.now()).padStart(13,"0")+":"+String(++operationSequence).padStart(8,"0")+":"+crypto.randomUUID();
+  localStorage.setItem(batchName,JSON.stringify(ops));
+ }
+}
+function storeDisplay(progress,accountKey=key){
+ saved=withOperations(progress,readPending(accountKey));
+ localStorage.setItem(accountKey,JSON.stringify(saved));refreshProgressUI();
+}
+async function getCloudProgress(id){
+ const {data,error}=await supabaseClient.from("card_progress").select("progress").eq("user_id",id).maybeSingle();
+ if(error)throw error;
+ return data?.progress||{};
+}
+function syncToCloud({read=false}={}){
+ if(!currentUser||!ready)return writes;
+ const id=currentUser.id,ver=generation,accountKey=key;
  writes=writes.then(async()=>{
   if(ver!==generation)return;
-  const {error}=await supabaseClient.from("card_progress").upsert({user_id:id,progress,updated_at:new Date().toISOString()});
-  if(error)throw error;
-  if(ver===generation){if(JSON.stringify(progress)===JSON.stringify(saved))localStorage.removeItem(key+":pending");statusText("✓ Avance sincronizado con tu cuenta");}
- }).catch(()=>{if(ver===generation)statusText("No se pudo subir el avance. Revisa tu conexión y recarga la página.")});
+  const batches=readPending(accountKey);
+  if(!batches.length&&!read)return;
+  if(batches.length)statusText("Guardando en la nube…");
+  let confirmed;
+  for(const batch of batches){
+   if(ver!==generation)return;
+   const {data,error}=await supabaseClient.rpc("viceroute_apply_card_ops",{operations:batch.ops});
+   if(error||!data||typeof data!=="object"||Array.isArray(data))throw (error||Error("Invalid response"));
+   confirmed=data;
+   // Remove only acknowledged batch, including after an idempotent retry.
+   localStorage.removeItem(batch.storageKey);
+  }
+  if(read||confirmed===undefined)confirmed=await getCloudProgress(id);
+  if(ver!==generation)return;
+  storeDisplay(confirmed,accountKey);
+  if(readPending(accountKey).length)statusText("Cambios pendientes de sincronizar…");
+  else statusText("✓ Avance sincronizado con tu cuenta");
+ }).catch(()=>{if(ver===generation)statusText("Cambios conservados en este navegador. Revisa tu conexión; vuelve a cargar para reintentar.")});
  return writes;
 }
 function authMessage(text){$("authMessage").textContent=text}
@@ -252,22 +299,47 @@ async function applySession(session){
  ready=false;currentUser=user;setAuthUI();
  key=user?guestKey+":"+user.id:guestKey;
  saved=readLocal(key);
+ const legacySnapshot=structuredClone(saved);
+ // Preserve unreconciled older-client changes before loading canonical state.
+ if(user&&localStorage.getItem(key+":pending")&&!localStorage.getItem(key+":legacy-snapshot")){
+  try{localStorage.setItem(key+":legacy-snapshot",JSON.stringify(legacySnapshot))}catch{}
+ }
  render();refreshProgressUI();
  if(!user){statusText("Avance local · Entra con Gmail para sincronizar");return}
  statusText("Consultando tu avance…");
+ const accountKey=key;
  try{
-  const {data,error}=await supabaseClient.from("card_progress").select("progress").eq("user_id",user.id).maybeSingle();
+  const remote=await getCloudProgress(user.id);
   if(ver!==generation)return;
-  if(error)throw error;
-  const guest=readLocal(guestKey);
-  const include=Object.values(guest).some(x=>Array.isArray(x)&&x.length)&&confirm("¿Añadir las cartas de este navegador a "+user.email+"? Se conservarán las de tu cuenta.");
-  saved=mergeProgress(data?.progress,localStorage.getItem(key+":pending")||!data?saved:null,include?guest:null);
-  localStorage.setItem(key,JSON.stringify(saved));
-  localStorage.setItem(key+":pending","1");if(include)localStorage.removeItem(guestKey);
-  ready=true;render();refreshProgressUI();await syncToCloud();
+  const legacy=readLocal(accountKey+":legacy-snapshot");
+  if(localStorage.getItem(accountKey+":pending")){
+   const candidates=opsFromProgress(legacy).filter(op=>!(remote[op.slot]||[]).some(s=>typeof s==="string"&&albumKey(s)===albumKey(op.value)));
+   if(!candidates.length||confirm("Este navegador tiene "+candidates.length+" cartas antiguas sin verificar. ¿Añadirlas a tu cuenta? Esto solo añade marcas; no borra las guardadas.")){
+    if(candidates.length)enqueueOperations(candidates,accountKey);
+    localStorage.removeItem(accountKey+":pending");
+    localStorage.removeItem(accountKey+":legacy-snapshot");
+   }
+  }
+  const guest=readLocal(guestKey),guestOps=opsFromProgress(guest);
+  if(guestOps.length&&confirm("¿Añadir las cartas de este navegador a "+user.email+"? Se conservarán las de tu cuenta.")){
+   enqueueOperations(guestOps,accountKey);localStorage.removeItem(guestKey);
+  }
+  ready=true;storeDisplay(remote,accountKey);render();refreshProgressUI();
+  if(readPending(accountKey).length)await syncToCloud();
+  else statusText("✓ Avance sincronizado con tu cuenta");
  }catch{if(ver===generation)statusText("No se pudo cargar la nube. Tu avance local se conserva. Recarga para reintentar.")}
 }
-function persist(){try{localStorage.setItem(key,JSON.stringify(saved));if(currentUser)localStorage.setItem(key+":pending","1")}catch{statusText("No se pudo guardar en este navegador.")}if(currentUser&&ready)void syncToCloud()}
+function persist(changes=[]){
+ try{
+  if(currentUser&&changes.length)enqueueOperations(changes);
+  localStorage.setItem(key,JSON.stringify(saved));
+ }catch{statusText("No se pudo guardar todos los cambios en este navegador. Revisa el almacenamiento.");return;}
+ if(currentUser&&ready)void syncToCloud();
+}
+window.addEventListener("online",()=>{if(currentUser&&ready)void syncToCloud({read:true})});
+window.addEventListener("focus",()=>{if(currentUser&&ready)void syncToCloud({read:true})});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&currentUser&&ready)void syncToCloud({read:true})});
+setInterval(()=>{if(document.visibilityState==="visible"&&currentUser&&ready)void syncToCloud({read:true})},45000);
 
 const cardPreview=document.createElement("dialog");cardPreview.className="card-preview";cardPreview.setAttribute("aria-labelledby","card-preview-title");document.body.append(cardPreview);
 const capriPreviews = {
@@ -569,13 +641,17 @@ function resolveMapCard(group,name,area){
 function setCardFound(group,row,found){
   const before=albumIsFound(row,group);
   if(before===found)return before;
-  if(!found){for(const slot of cardStorageSlots(row,group))if(Array.isArray(saved[slot]))saved[slot]=saved[slot].filter(s=>typeof s!=="string"||albumKey(s)!==row.key);}
+  let changes=[];
+  if(!found){for(const slot of cardStorageSlots(row,group)){
+    if(Array.isArray(saved[slot]))saved[slot]=saved[slot].filter(s=>typeof s!=="string"||albumKey(s)!==row.key);
+    changes.push({slot:Number(slot),value:row.value,found:false});
+  }}
   else{
     const cards=Array.isArray(saved[row.index])?saved[row.index]:[];
-    saved[row.index]=[...cards,row.value];
+    saved[row.index]=[...cards,row.value];changes.push({slot:Number(row.index),value:row.value,found:true});
     if(typeof gtag==="function")gtag("event","card_found",{collection:sets[group][0]});
   }
-  persist();refreshProgressUI();return albumIsFound(row,group);
+  persist(changes);refreshProgressUI();return albumIsFound(row,group);
 }
 function bindInternalCardMap(link,group,row){
   link.addEventListener("click",e=>{
@@ -595,7 +671,7 @@ const mapProgress={
 };
 window.ViceRouteMapProgress=mapProgress;
 
-window.addEventListener("storage",e=>{if(e.key!==key)return;try{const incoming=JSON.parse(e.newValue||"{}");if(incoming&&typeof incoming==="object"&&!Array.isArray(incoming)){saved=incoming;refreshProgressUI();}}catch(err){}});
+window.addEventListener("storage",e=>{if(!e.key)return;if(currentUser&&ready&&e.key.startsWith(key+":opbatch:")&&e.newValue){void syncToCloud();return}if(e.key!==key)return;try{const incoming=JSON.parse(e.newValue||"{}");if(incoming&&typeof incoming==="object"&&!Array.isArray(incoming)){saved=currentUser?withOperations(incoming,readPending()):incoming;refreshProgressUI();}}catch(err){}});
 // Progress changes must not recreate or reload existing card images.
 const progressEntries=new WeakMap();
 function bindProgressEntry(node,group,row,checkbox){
@@ -705,9 +781,9 @@ const bar=document.createElement("div");bar.className="bar";const fill=document.
 const details=document.createElement("details");details.open=!!cards.length||!!q;const summary=document.createElement("summary");summary.textContent=t("Mis cartas · añadir y revisar");details.append(summary);
 const form=document.createElement("form");form.className="add";const input=document.createElement("input");input.required=true;input.maxLength=100;input.placeholder=t("Nombre y variante de la carta");input.setAttribute("aria-label",t("Nombre de la carta de ")+name);
 const add=document.createElement("button");add.type="submit";add.textContent=t("Añadir");form.append(input,add);
-form.onsubmit=e=>{e.preventDefault();const value=input.value.trim().replace(/\s+/g," ");if(!value)return;if(cards.length>=max){alert(t("Esta colección ya alcanzó ")+max+t(" cartas."));return}if(cards.some(c=>norm(c)===norm(value))){alert(t("Esta carta ya está registrada en esta colección."));return}saved[index]=[...cards,value];persist();if(typeof gtag==="function")gtag("event","card_found",{collection:sets[index][0]});render()};
+form.onsubmit=e=>{e.preventDefault();const value=input.value.trim().replace(/\s+/g," ");if(!value)return;if(cards.length>=max){alert(t("Esta colección ya alcanzó ")+max+t(" cartas."));return}if(cards.some(c=>norm(c)===norm(value))){alert(t("Esta carta ya está registrada en esta colección."));return}saved[index]=[...cards,value];persist([{slot:Number(index),value,found:true}]);if(typeof gtag==="function")gtag("event","card_found",{collection:sets[index][0]});render()};
 details.append(form);
-const list=document.createElement("ul");list.className="cards";cards.forEach((card,pos)=>{const li=document.createElement("li"),label=document.createElement("span"),del=document.createElement("button");label.textContent="✓ "+card;del.type="button";del.textContent=t("Quitar");del.setAttribute("aria-label",t("Quitar ")+card);del.onclick=()=>{saved[index]=cards.filter((_,i)=>i!==pos);persist();render()};li.append(label,del);if(index===3){
+const list=document.createElement("ul");list.className="cards";cards.forEach((card,pos)=>{const li=document.createElement("li"),label=document.createElement("span"),del=document.createElement("button");label.textContent="✓ "+card;del.type="button";del.textContent=t("Quitar");del.setAttribute("aria-label",t("Quitar ")+card);del.onclick=()=>{saved[index]=(Array.isArray(saved[index])?saved[index]:[]).filter(c=>typeof c!=="string"||albumKey(c)!==albumKey(card));persist([{slot:Number(index),value:card,found:false}]);render()};li.append(label,del);if(index===3){
   const location=narcosSavedLocations.find(row=>savedCardLocationKey(row.name)===savedCardLocationKey(card));
   if(location){
     const info=document.createElement("div"),map=document.createElement("a"),wrap=document.createElement("div");
@@ -764,7 +840,7 @@ function applyCardImportFragment(fragment){
       for(const [cardKey,value] of items){if(!current.some(c=>typeof c==="string"&&albumKey(c)===cardKey)){current.push(value);added++}}
       next[group]=current;
     }
-    localStorage.setItem(key,JSON.stringify(next));saved=next;
+    saved=next;persist(opsFromProgress(Object.fromEntries([...Object.entries(imported)].map(([i,items])=>[i,[...items.values()]]))));
     note.textContent=pick("Registro actualizado: ","Progress updated: ","Progression mise à jour : ")+added+pick(" cartas nuevas. Se conservaron las anteriores."," new cards. Previous progress kept."," nouvelles cartes. Progression précédente conservée.");
   }catch(e){note.textContent=pick("No se pudo importar el progreso. No se modificaron tus cartas.","Progress could not be imported. Your cards were not changed.","Impossible d’importer la progression. Vos cartes n’ont pas été modifiées.");}
   $("total").closest(".hero").after(note);
